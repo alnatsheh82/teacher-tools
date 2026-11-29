@@ -3,7 +3,7 @@
    داخل الحزمة يرسل هذا الملف نفسه درجة الطالب إلى المنصة عند انتهاء النشاط. */
 (function () {
   var MK = window.MK, h = MK.h, ar = MK.ar || function (x) { return String(x); };
-  var TEACHER_LED = { board: 'لوحة التحديات يصحّحها المعلم أمام الصف', talk: 'بطاقات المحادثة نقاش في الصف' };
+  var TEACHER_LED = { board: 'لوحة التحديات يصحّحها المعلم أمام الصف', talk: 'بطاقات المحادثة نقاش في الصف', tug: 'شدّ الحبل مسابقة بين فريقين يحكمها المعلم', ladder: 'السلّم والثعبان لعبة فرق يحكمها المعلم' };
 
   // ================= داخل الحزمة: التواصل مع المنصة =================
   if (window.MISK_PLAYER) {
@@ -24,6 +24,7 @@
     MK.onFinish = function (r) {
       var raw = Math.max(0, Math.min(100, Math.round((r.pct || 0) * 100)));
       set('cmi.core.score.min', 0); set('cmi.core.score.max', 100); set('cmi.core.score.raw', raw);
+      if (r.comments) set('cmi.comments', String(r.comments).slice(0, 4000));
       set('cmi.core.lesson_status', 'completed');
       try { if (api) api.LMSCommit(''); } catch (e) { }
     };

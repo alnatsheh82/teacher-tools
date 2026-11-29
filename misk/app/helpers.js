@@ -377,6 +377,17 @@
         var cg = h('div', { class: 'th-cw' }), pat = ['01110', '00100', '11111', '00100', '00110'];
         pat.forEach(function (row) { row.split('').forEach(function (b) { cg.appendChild(h('span', { class: b === '1' ? 'on' : '' })); }); });
         box.appendChild(h('div', { class: 'th-cwrow' }, cg, h('div', { class: 'th-clue' }, (c.pairs || []).slice(0, 3).map(function (p, i) { return h('div', null, (i + 1) + '. ' + MK.plain(p.a).slice(0, 26)); })))); break;
+      case 'exit':
+        box.appendChild(h('div', { class: 'th-ex' }, h('div', { class: 'th-tk' }, h('b', null, '🎫 تذكرة الخروج'), h('span', null, MK.plain(c.checkQ || c.completeS || '').slice(0, 40)), h('i'), h('i')),
+          h('div', { class: 'th-lt' }, h('span', { class: 'g' }), h('span', { class: 'y' }), h('span', { class: 'r' })))); break;
+      case 'tug':
+        box.appendChild(h('div', { class: 'th-q' }, MK.plain(((c.questions || [])[0] || {}).q || '').slice(0, 40)));
+        box.appendChild(h('div', { class: 'th-tug' }, h('span', { class: 'a' }, '●●'), h('i'), h('em', null, '▼'), h('i'), h('span', { class: 'b' }, '●●'))); break;
+      case 'ladder':
+        var lg = h('div', { class: 'th-ld' });
+        for (var li = 0; li < 30; li++) lg.appendChild(h('span', { class: (Math.floor(li / 6) + li) % 2 ? 'alt' : '' }));
+        lg.appendChild(h('i', { class: 'lad' })); lg.appendChild(h('i', { class: 'snk' }));
+        box.appendChild(lg); break;
       case 'board':
         var bc = (c.cols || []).slice(0, 6), bv = { a: [100, 300, 600, 900], b: [100, 200, 300, 400], c: [200, 400, 600, 800, 1000] }[c.vals || 'a'];
         box.appendChild(h('div', { class: 'th-board', style: { gridTemplateColumns: 'repeat(' + bc.length + ',1fr)' } },

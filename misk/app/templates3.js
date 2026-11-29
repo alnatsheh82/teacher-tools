@@ -595,17 +595,64 @@
     },
     play: function (ctx) {
       var c = ctx.act.content, body = MK.clear(ctx.body); MK.clear(ctx.foot);
-      var pic = h('div', { class: 'dg-pic play' }, h('img', { src: c.image, alt: '' }));
+      // المربعات خارج الصورة على الجانبين، وخط إشارة من كل مربع إلى نقطته
+      var img = h('img', { src: c.image, alt: '' });
+      var pic = h('div', { class: 'dg-pic play' }, img);
+      var colL = h('div', { class: 'dg-col' }), colR = h('div', { class: 'dg-col' });
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'dg-lines');
+      var stage = h('div', { class: 'dg-stage' }, colL, pic, colR); stage.appendChild(svg);
       var pool = h('div', { class: 'pool dg-pool' });
       body.appendChild(h('div', { class: 'hint', style: { textAlign: 'center', color: 'var(--muted)' } }, T('ضع كل تسمية في مكانها')));
-      body.appendChild(h('div', { class: 'dg-wrap' }, pic, pool));
-      var slots = c.labels.map(function (L, i) {
-        var side = L.x > 60 ? ' l' : '';
-        var s = h('div', { class: 'dg-slot' + side, style: { left: L.x + '%', top: L.y + '%' } });
-        pic.appendChild(h('span', { class: 'dg-dot', style: { left: L.x + '%', top: L.y + '%' } }, ar(i + 1)));
-        pic.appendChild(s);
-        return { el: s, want: L.text };
-      });
+      body.appendChild(h('div', { class: 'dg-wrap' }, stage, pool));
+      var idx = c.labels.map(function (L, i) { return i; });
+      var left = idx.filter(function (i) { return c.labels[i].x < 50; }), right = idx.filter(function (i) { return c.labels[i].x >= 50; });
+      var byCenter = function (a, b) { return Math.abs(c.labels[a].x - 50) - Math.abs(c.labels[b].x - 50); };
+      while (left.length - right.length > 2) { left.sort(byCenter); right.push(left.shift()); }
+      while (right.length - left.length > 2) { right.sort(byCenter); left.push(right.shift()); }
+      var byY = function (a, b) { return c.labels[a].y - c.labels[b].y; };
+      left.sort(byY); right.sort(byY);
+      var slotOf = {}, side = {};
+      function mk(i, col, sd) {
+        var s = h('div', { class: 'dg-slot dg-side' }, h('span', { class: 'dg-n' }, ar(i + 1)));
+        col.appendChild(s); slotOf[i] = s; side[i] = sd;
+      }
+      var longest = Math.max.apply(null, c.labels.map(function (L) { return L.text.length; }));
+      stage.style.setProperty('--dgside', Math.max(140, Math.min(260, longest * 11 + 70)) + 'px');
+      left.forEach(function (i) { mk(i, colL, 'l'); }); right.forEach(function (i) { mk(i, colR, 'r'); });
+      c.labels.forEach(function (L, i) { pic.appendChild(h('span', { class: 'dg-dot', style: { left: L.x + '%', top: L.y + '%' } }, ar(i + 1))); });
+      var slots = c.labels.map(function (L, i) { return { el: slotOf[i], want: L.text }; });
+      function draw() {
+        if (!stage.isConnected) { window.removeEventListener('resize', draw); return; }
+        var R = stage.getBoundingClientRect(), P = img.getBoundingClientRect(); if (!P.width) return;
+        svg.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height);
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        // كل مربع بمحاذاة نقطته قدر الإمكان، دون تداخل
+        [[left, colL], [right, colR]].forEach(function (pr) {
+          var C = pr[1].getBoundingClientRect(), y = 0, tops = [], hs = [];
+          pr[0].forEach(function (i, k) {
+            var hh = slotOf[i].offsetHeight || 46; hs.push(hh);
+            var want = P.top - C.top + P.height * c.labels[i].y / 100 - hh / 2;
+            tops.push(y = Math.max(want, k ? y + hs[k - 1] + 10 : 0));
+          });
+          for (var k = tops.length - 1, lim = C.height; k >= 0; k--) { tops[k] = Math.min(tops[k], lim - hs[k]); lim = tops[k] - 10; }
+          pr[0].forEach(function (i, k) { slotOf[i].style.top = Math.max(0, tops[k]) + 'px'; });
+        });
+        c.labels.forEach(function (L, i) {
+          var b = slotOf[i].getBoundingClientRect();
+          var x1 = P.left - R.left + P.width * L.x / 100, y1 = P.top - R.top + P.height * L.y / 100;
+          var x2 = (side[i] === 'l' ? b.right : b.left) - R.left, y2 = b.top - R.top + b.height / 2;
+          var d = Math.hypot(x2 - x1, y2 - y1) || 1, k = Math.min(17, d / 2) / d;   // يبدأ الخط عند حافة النقطة
+          x1 += (x2 - x1) * k; y1 += (y2 - y1) * k;
+          ['halo', 'ln'].forEach(function (cl) {
+            var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); ln.setAttribute('class', cl);
+            svg.appendChild(ln);
+          });
+        });
+      }
+      img.addEventListener('load', draw); window.addEventListener('resize', draw);
+      setTimeout(draw, 60); setTimeout(draw, 400);
+      if (window.ResizeObserver) { var ro = new ResizeObserver(function () { draw(); }); [colL, colR, img].forEach(function (e) { ro.observe(e); }); }
       var pl = MK.placer({ slots: slots, bank: c.labels.map(function (L) { return { text: L.text }; }), poolEl: pool, chipClass: 'dg-chip' });
       var checks = 0, good = 0, okPrev = 0; ctx.mark();
       ctx.foot.appendChild(btn(T('تحقّق'), 'check', function () {

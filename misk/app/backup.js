@@ -234,7 +234,7 @@
         var body = h('div', { class: 'stage-body' }), foot = h('div');
         box.appendChild(body); box.appendChild(foot);
         var ended = false;
-        var ctx = { act: san.act || act, body: body, foot: foot, setProgress: function () { }, addPoints: function () { }, addRaw: function () { }, mark: function () { }, right: function () { return 0; }, wrong: function () { }, nextTurn: function () { }, mascot: function () { }, end: function () { ended = true; }, teamCount: function () { return 1; }, teamName: function () { return ''; } };
+        var ctx = { act: san.act || act, body: body, foot: foot, setProgress: function () { }, addPoints: function () { }, addRaw: function () { }, mark: function () { }, right: function () { return 0; }, wrong: function () { }, nextTurn: function () { }, mascot: function () { }, end: function () { ended = true; }, teamCount: function () { return 1; }, teamName: function () { return ''; }, setTurn: function () { }, turn: function () { return 0; }, teamNameAt: function () { return ''; }, cls: null, saveAct: function () { return Promise.reject({ name: 'Sample' }); }, exit: function () { ended = true; } };
         var errs = [], onErr = function (ev) { errs.push(ev.message || 'خطأ'); };
         window.addEventListener('error', onErr);
         var clean = tpl.play(ctx);
@@ -263,7 +263,7 @@
       box.remove(); MK.sound = origSound; MK.confetti = origConf;
       var t = { app: 'misk', v: 1, id: 'selftest-' + Date.now(), template: 'tf', title: '__فحص__', grade: '', term: '', settings: {}, content: { items: [{ text: 'فحص', answer: true }] } };
       MK.store.save(t).then(function () { return MK.store.remove(t); }).then(function () { row('الحفظ والحذف (' + (MK.store.mode === 'folder' ? 'المجلد' : 'المتصفح') + ')', true); })
-        .catch(function () { row('الحفظ والحذف', false, 'تعذّر الحفظ'); })
+        .catch(function (e) { row('الحفظ والحذف', false, e && e.name === 'NeedsPermission' ? 'المجلد يحتاج إذنًا: اضغط «اسمح» في الرئيسية' : MK.store.whyFailed(e)); })
         .then(function () {
           var fontsOk = document.fonts && document.fonts.check ? document.fonts.check('20px "kfgqpc_hafs_uthmanic_script"', 'ب') : true;
           row('خط المصحف', fontsOk);

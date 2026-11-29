@@ -309,9 +309,12 @@
         body.appendChild(h('div', { class: 'start-count' }, 'عدد المشاركين: ' + ar(pool().length)));
       }
       if (scored) {
-        var modeOpts = [{ value: 'solo', label: 'فردي' }, { value: 'teams', label: 'جماعي' }];
+        var modeOpts = tpl.teamsOnly ? [{ value: 'teams', label: 'فريقان' }] : [{ value: 'solo', label: 'فردي' }, { value: 'teams', label: 'جماعي' }];
+        if (tpl.teamsOnly) st.mode = 'teams';
         var sub = null;
-        if (st.mode === 'teams' && cls) {
+        if (tpl.twoTeams && st.mode === 'teams') {
+          sub = h('div', { class: 'start-sub' }, cls ? 'تُقسم الشعبة إلى فريقين متوازنين.' : 'يتنافس فريقان.');
+        } else if (st.mode === 'teams' && cls) {
           sub = h('div', null, h('div', { class: 'start-sub' }, 'عدد الطلاب في كل فريق'),
             MK.choice([2, 3, 4, 5, 6].map(function (n) { return { value: n, label: String(n) }; }), st.size, function (v) { st.size = v; st.teams = null; draw(); }, { label: 'عدد الطلاب في كل فريق' }));
         } else if (st.mode === 'teams') {
@@ -334,10 +337,10 @@
         if (cls) {
           var p = pool();
           if (p.length < 2) { body.appendChild(h('div', { class: 'err' }, 'المشاركون أقل من أن يُوزَّعوا على فرق.')); return; }
-          st.teams = makeTeams(p, st.size);
+          st.teams = tpl.twoTeams ? makeTeams(p, Math.ceil(p.length / 2)) : makeTeams(p, st.size);
         } else {
           var nm = MK.shuffle(TEAM_NAMES);
-          st.teams = []; for (var i = 0; i < st.nTeams; i++) st.teams.push({ name: nm[i], members: [] });
+          st.teams = []; for (var i = 0; i < (tpl.twoTeams ? 2 : st.nTeams); i++) st.teams.push({ name: nm[i], members: [] });
         }
       }
       var grid = h('div', { class: 'team-prev' });

@@ -168,16 +168,36 @@
     return walk(dirHandle, [], 0).then(function () { return out; });
   };
 
+  function needPerm() { var e = new Error('needs-permission'); e.name = 'NeedsPermission'; return e; }
   S.save = function (act) {
     act.updated = Date.now();
     if (!act.created) act.created = act.updated;
-    if (S.mode === 'folder') return writeFile(act).then(function () { return act; });
+    // المجلد مربوط لكن المتصفح سحب الإذن: لا نحفظ في المتصفح بصمت
+    if (S.mode === 'needs-permission') return Promise.reject(needPerm());
+    if (S.mode === 'folder') return writeFile(act).then(function () { return act; }, function (e) {
+      if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { S.mode = 'needs-permission'; throw needPerm(); }
+      throw e;
+    });
     var map = localAll(); map[act.id] = act;
     try { localPut(map); } catch (e) { return Promise.reject(e); }
     return Promise.resolve(act);
   };
 
+  // نسخة مؤقتة من نشاط تعذّر حفظه (في IndexedDB، لا تتأثر بامتلاء مساحة المتصفح الصغيرة)
+  S.keepDraft = function (act) { return idbSet('draft', JSON.parse(JSON.stringify(act))).catch(function () { }); };
+  S.getDraft = function () { return idbGet('draft').catch(function () { return null; }); };
+  S.dropDraft = function () { return idbDel('draft').catch(function () { }); };
+  S.whyFailed = function (e) {
+    var n = e && e.name;
+    if (n === 'NeedsPermission') return 'المتصفح يحتاج إذنك للحفظ في مجلد «' + (S.folderName || 'أنشطتي') + '».';
+    if (n === 'QuotaExceededError') return 'امتلأت مساحة الحفظ داخل المتصفح. اختر مجلدًا للحفظ، فليس له حد.';
+    if (n === 'NotFoundError') return 'مجلد الحفظ نُقل أو حُذف أو تغيّر اسمه. اختره من جديد.';
+    if (n === 'NoModificationAllowedError' || n === 'InvalidStateError') return 'الملف مفتوح أو مقفل في برنامج آخر (مثل OneDrive أثناء المزامنة). جرّب بعد لحظات.';
+    return 'سبب غير معروف' + (n ? ' (' + n + ')' : '') + '.';
+  };
+
   S.remove = function (act) {
+    if (S.mode === 'needs-permission') return Promise.reject(needPerm());
     if (S.mode === 'folder') {
       var f = fileOf[act.id];
       if (!f) return Promise.resolve();

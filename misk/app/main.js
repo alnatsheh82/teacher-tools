@@ -1,7 +1,7 @@
 /* مِسك الختام — الشاشات: القائمة الجانبية، أنشطتي، اختيار القالب، المحرّر، العرض، الإعدادات */
 (function () {
   var MK = window.MK, h = MK.h, ar = MK.toArabicDigits;
-  var VERSION = '3.1.2';
+  var VERSION = '3.2.0';
   var RIGHTS = '© 2026 مِسك الختام — فكرة وتصميم: أ. محمد سعيد النتشة، مدرسة قطر التقنية الثانوية للبنين. جميع الحقوق محفوظة.';
   var GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'].map(function (g) { return 'الصف ' + g; });
   var TERMS = ['الأول', 'الثاني'];
@@ -68,6 +68,7 @@
       h('div', { class: 'txt' }, h('h1', null, 'مِسك الختام'), h('p', null, MK.DESC),
         (P.school || P.teacher) ? h('div', { class: 'home-school' }, P.logo ? h('img', { src: P.logo, alt: '' }) : null, h('span', null, [P.teacher, P.school].filter(Boolean).join(' — '))) : null)));
     var note = folderLine(); if (note) m.appendChild(note);
+    m.appendChild(draftLine());
     var upSlot = h('div'); m.appendChild(upSlot); MK.updater.auto(upSlot);
     var bkSlot = h('div'); m.appendChild(bkSlot);
     var quick = [['new', 'plus', 'نشاط جديد', 'سبعة وعشرون قالبًا'], ['ww', 'upload', 'من Wordwall', 'الصق نص نشاطك فيُنشأ هنا'], ['acts', 'folder', 'أنشطتي', 'كل أنشطتك مرتبة بالدروس'], ['profile', 'users', 'ملفي وشُعَبي', 'بياناتك والطلاب'], ['samples', 'copy', 'أمثلة جاهزة', 'جرّب قبل أن تصنع']];
@@ -114,6 +115,7 @@
       h('button', { type: 'button', class: 'btn soft', onclick: function () { openEditor(newActivity('rounds'), true); } }, MK.icon('cards'), 'جولات جديدة'),
       h('button', { type: 'button', class: 'btn', onclick: function () { go('new'); } }, MK.icon('plus'), 'نشاط جديد'))));
     var note = folderLine(); if (note) m.appendChild(note);
+    m.appendChild(draftLine());
     var filters = h('div', { class: 'filters' });
     var listEl = h('div', { class: 'lessons' });
     m.appendChild(filters); m.appendChild(listEl);
@@ -210,12 +212,44 @@
     m.appendChild(sg);
   }
 
+  // عند تعذّر الحفظ: اطلب الإذن بنقرة، أو احتفظ بنسخة مؤقتة وصدّر ملفًا
+  function saveFailed(e, act, retry) {
+    var S = MK.store;
+    S.keepDraft(act);
+    if (e && e.name === 'NeedsPermission') {
+      MK.modal('اسمح بالحفظ في مجلد أنشطتك', h('div', null,
+        h('p', null, 'المتصفح يطلب إذنك من جديد للحفظ في مجلد «', h('strong', null, S.folderName || 'أنشطتي'), '». يحدث هذا أحيانًا بعد إغلاق المتصفح أو تحديثه.'),
+        h('p', { class: 'hint' }, 'اضغط «اسمح»، ثم وافق في نافذة المتصفح، فيُحفظ النشاط مباشرة.')), [
+        { label: 'اسمح', onClick: function () { S.reconnect().then(function () { if (S.mode === 'folder') retry(); else MK.toast('لم يُمنح الإذن، ونشاطك ما زال مفتوحًا'); }).catch(function () { MK.toast('لم يُمنح الإذن، ونشاطك ما زال مفتوحًا'); }); } },
+        { label: 'تصدير ملف', cls: 'ghost', onClick: function () { S.exportFile(act); } }]);
+      return;
+    }
+    MK.modal('تعذّر الحفظ', h('div', null,
+      h('p', null, S.whyFailed(e)),
+      h('p', { class: 'hint' }, 'نشاطك لم يضِع: ما زال مفتوحًا، وحُفظت منه نسخة مؤقتة تظهر في الرئيسية. ولتطمئن صدّره ملفًا.')), [
+      { label: 'تصدير ملف', onClick: function () { S.exportFile(act); } },
+      S.supported ? { label: 'اختر مجلدًا للحفظ', cls: 'ghost', onClick: function () {
+        S.chooseFolder().then(function () { retry(); }).catch(function (er) { if (er && er.name === 'PickedProgram') MK.toast('اختر مجلد «مسك الختام»، لا مجلد «البرنامج»'); });
+      } } : { label: 'إغلاق', cls: 'ghost' }]);
+  }
+  function draftLine() {
+    var box = h('div');
+    MK.store.getDraft().then(function (d) {
+      if (!d || !d.id) return;
+      box.appendChild(h('div', { class: 'notice warn' }, MK.icon('info'),
+        h('span', null, 'نسخة مؤقتة من نشاط «', h('strong', null, d.title || 'بلا عنوان'), '» لم يُحفظ.'), h('span', { class: 'spacer' }),
+        h('button', { type: 'button', class: 'btn small', onclick: function () { MK.store.save(d).then(function () { MK.store.dropDraft(); MK.toast('حُفظ النشاط'); MK.loadClasses().then(goHome, goHome); }).catch(function (e) { saveFailed(e, d, function () { MK.store.save(d).then(function () { MK.store.dropDraft(); goHome(); }); }); }); } }, 'احفظه الآن'),
+        h('button', { type: 'button', class: 'btn small ghost', onclick: function () { MK.store.exportFile(d); } }, 'تصدير'),
+        h('button', { type: 'button', class: 'btn small ghost', onclick: function () { MK.confirm('حذف النسخة المؤقتة', 'تُحذف النسخة المؤقتة نهائيًا. هل أنت متأكد؟', 'احذفها', function () { MK.store.dropDraft(); MK.clear(box); }, true); } }, 'احذفها')));
+    });
+    return box;
+  }
   function folderLine() {
     var S = MK.store;
     if (S.mode === 'folder') return null;
-    if (S.mode === 'needs-permission') return h('div', { class: 'notice' }, MK.icon('folder'),
-      h('span', null, 'اسمح للأداة بفتح مجلد «', h('strong', null, S.folderName), '» لعرض أنشطتك.'), h('span', { class: 'spacer' }),
-      h('button', { type: 'button', class: 'btn small', onclick: function () { S.reconnect().then(MK.loadClasses).then(showActs).catch(function () { MK.toast('لم يُمنح الإذن'); }); } }, 'اسمح بالوصول'));
+    if (S.mode === 'needs-permission') return h('div', { class: 'notice warn' }, MK.icon('folder'),
+      h('span', null, h('strong', null, 'مجلد أنشطتك يحتاج إذنًا: '), 'اسمح للأداة بفتح مجلد «', h('strong', null, S.folderName), '» لتعرض أنشطتك وتحفظها.'), h('span', { class: 'spacer' }),
+      h('button', { type: 'button', class: 'btn', onclick: function () { S.reconnect().then(MK.loadClasses).then(goHome).catch(function () { MK.toast('لم يُمنح الإذن'); }); } }, 'اسمح'));
     if (!S.supported) return h('div', { class: 'notice' }, MK.icon('info'), 'متصفحك لا يدعم الحفظ في مجلد، فتُحفظ الأنشطة داخل المتصفح.');
     return h('div', { class: 'notice' }, MK.icon('folder'), h('span', null, 'اختر مكان حفظ ملفاتك: مجلد «مسك الختام» في «المستندات». إلى ذلك الحين تُحفظ الأنشطة داخل المتصفح.'), h('span', { class: 'spacer' }),
       h('button', { type: 'button', class: 'btn small', onclick: pickFolder }, 'اختر المجلد'));
@@ -292,7 +326,8 @@
       h('div', null, h('strong', null, 'عندك نشاط على Wordwall؟'), h('span', null, 'انسخ نصه والصقه هنا، فيُنشأ في القالب المماثل.')),
       h('button', { type: 'button', class: 'btn', onclick: function () { MK.openWordwall(function (act) { openEditor(act, true); editorDirty = true; }); } }, 'استيراد من Wordwall')));
     var CATS = [
-      ['أنشطة حصص المراجعة', ['board', 'show'], 'مسابقات طويلة بين الفرق لمراجعة الوحدة أو الفصل.'],
+      ['ختام الحصة', ['exit'], 'تقويم سريع في آخر دقائق الحصة: يعرف به المعلم من فهم الدرس ومن يحتاج مراجعة.'],
+      ['أنشطة حصص المراجعة', ['board', 'show', 'tug', 'ladder'], 'مسابقات بين الفرق لمراجعة الدرس أو الوحدة أو الفصل.'],
       ['أسئلة واختبارات', ['quiz', 'tf', 'find']],
       ['مطابقة وترتيب وتصنيف', ['match', 'memory', 'unjumble', 'order', 'group', 'diagram']],
       ['نصوص وكلمات', ['erase', 'cloze', 'crossword', 'wordsearch']],
@@ -405,7 +440,8 @@
         var i = activities.findIndex(function (x) { return x.id === act.id; }); if (i >= 0) activities[i] = MK.clone(act); else activities.push(MK.clone(act));
         if (MK.afterSave) { var nx = MK.afterSave; MK.afterSave = null; setTimeout(nx, 400); }
         else if (then) then();
-      }).catch(function () { MK.toast('تعذّر الحفظ. جرّب «تصدير» للاحتفاظ بنسخة.'); });
+        MK.store.dropDraft();
+      }).catch(function (e) { saveFailed(e, act, function () { save(then); }); });
     }
 
     // التحويل إلى قالب آخر
@@ -699,6 +735,18 @@
       },
       wrong: function (n) { var ps = pstat(); n = n == null ? 1 : n; ps.w += n; ps.n += n; },
       teamCount: function () { return teams ? players.length : 1; },
+      // للقوالب التي يحدد فيها المعلم الفريق الذي أجاب (شدّ الحبل، السلّم والثعبان)
+      setTurn: function (i) { if (teams && i >= 0 && i < players.length && i !== turn) { turn = i; drawScores(); } },
+      turn: function () { return teams ? turn : 0; },
+      teamNameAt: function (i) { return teams ? teamTitle(players[i].name) : ''; },
+      cls: o.cls || null,
+      // حفظ ما يكتبه القالب في النشاط نفسه (مثل نتائج تذكرة الخروج)
+      saveAct: function () {
+        var a = ctx.act; if (a.sample) return Promise.reject({ name: 'Sample' });
+        var i = activities.findIndex(function (x) { return x.id === a.id; }); if (i >= 0 && activities[i] !== a) activities[i].exitLog = a.exitLog;
+        return MK.store.save(a);
+      },
+      exit: function () { exit(); },
       teamName: function () { return teams ? teamTitle(players[turn].name) : (current ? current.name : ''); },
       nextTurn: function () { if (!teams && current) stuAtt[current.id] = (stuAtt[current.id] || 0) + 1; if (teams) { turn = (turn + 1) % players.length; drawScores(); } },
       mascot: function (kind) {
@@ -734,11 +782,13 @@
         if (teams) {
           var best = Math.max.apply(null, players.map(function (p) { return p.score; }));
           var winners = players.filter(function (p) { return p.score === best; });
+          // قالب يحدد الفائز بنفسه (من وصل أولًا أو سحب الحبل)
+          if (r && r.winner != null && players[r.winner]) { winners = [players[r.winner]]; best = winners[0].score; }
           var share = full / players.length;
-          var wt = MK.tierOf(Math.min(1, best / share), act);
+          var wt = r && r.winner != null ? 0 : MK.tierOf(Math.min(1, best / share), act);
           head(wt, winners.length === players.length ? '' : winners.map(function (w) { return teamTitle(w.name); }).join(MK.t(' و')));
           if (winners.length === players.length && players.length > 1) box.appendChild(h('div', { class: 'big-score' }, MK.t('تعادل!')));
-          box.appendChild(h('div', { class: 'teams-result' }, players.map(function (p, pi) { return h('div', { class: 'team-box' + (p.score === best && winners.length < players.length ? ' win' : '') }, teamTitle(p.name), h('b', null, ar(Math.round(p.score))), stats[pi] && stats[pi].n ? h('small', { class: 'team-stat' }, statLine(stats[pi])) : null); })));
+          box.appendChild(h('div', { class: 'teams-result' }, players.map(function (p, pi) { return h('div', { class: 'team-box' + (winners.indexOf(p) >= 0 && winners.length < players.length ? ' win' : '') }, teamTitle(p.name), h('b', null, ar(Math.round(p.score))), stats[pi] && stats[pi].n ? h('small', { class: 'team-stat' }, statLine(stats[pi])) : null); })));
         } else {
           var stus = Object.keys(stuScore).map(function (k) { return Object.assign({ id: k }, stuScore[k]); }).sort(function (a, b) { return b.score - a.score; });
           var overall = !scored ? 1 : (r.total ? r.correct / r.total : 0);

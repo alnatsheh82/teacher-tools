@@ -1148,3 +1148,6 @@ header .menu-list button:hover {
     cursor: pointer;
     font: inherit;
 }
+
+/* 5.0.3: القائمة تتمرر إن كانت أطول من الشاشة */
+.menu-list { max-height: calc(100vh - 130px); max-height: calc(100dvh - 130px); overflow-y: auto; overscroll-behavior: contain; }
