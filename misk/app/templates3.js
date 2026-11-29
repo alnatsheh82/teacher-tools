@@ -134,7 +134,7 @@
             })));
           } else if (k === 'time') {
             tm.stop(); tm = MK.startTimer(ctx, (sec || 0) + 30, function () { reveal(-1); });
-            var old = main.querySelector('.timer'); if (old && tm.el) old.replaceWith(tm.el); else if (tm.el) main.querySelector('.gs-top').appendChild(tm.el);
+            var old = main.querySelector('.timer-wrap'); if (old && tm.el) old.replaceWith(tm.el); else if (tm.el) main.querySelector('.gs-top').appendChild(tm.el);
           }
         }
         function reveal(i) {

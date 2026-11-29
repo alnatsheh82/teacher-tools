@@ -259,27 +259,30 @@
   }
 
   // ---------- توزيع متوازن على فرق ----------
-  function makeTeams(pool, size) {
-    var n = pool.length, k = Math.max(2, Math.floor(n / size));
-    if (n < 2) k = 1;
-    var order = [];
-    ['a', 'b', 'c', ''].forEach(function (lv) { order = order.concat(MK.shuffle(pool.filter(function (s) { return (s.level || '') === lv; }))); });
-    var teams = []; for (var i = 0; i < k; i++) teams.push({ name: '', members: [] });
-    var names = MK.shuffle(TEAM_NAMES);
-    teams.forEach(function (t, i) { t.name = names[i % names.length]; });
-    // توزيع «ثعباني» حتى تتوازن المستويات
-    order.forEach(function (s, i) {
-      var r = Math.floor(i / k), j = i % k;
-      teams[r % 2 ? k - 1 - j : j].members.push(s);
+  // توزيع الطلاب على k فرق بالتساوي (الفرق بين أكبر فريق وأصغره طالب واحد على الأكثر)،
+  // مع توزيع كل مستوى (أ ثم ب ثم ج) على الفرق بالدور حتى يكون في كل فريق من كل مستوى بقدر الإمكان
+  function makeTeams(pool, k) {
+    var n = pool.length; k = Math.max(1, Math.min(k, n));
+    var teams = [], names = MK.shuffle(TEAM_NAMES);
+    for (var i = 0; i < k; i++) teams.push({ name: names[i % names.length], members: [] });
+    var order = MK.shuffle(teams.map(function (_, i) { return i; })), pos = 0;
+    ['a', 'b', 'c', ''].forEach(function (lv) {
+      MK.shuffle(pool.filter(function (s) { return (s.level || '') === lv; })).forEach(function (s) {
+        // الفريق الأقل عددًا أولًا، وعند التساوي بالدور
+        var best = -1;
+        for (var j = 0; j < k; j++) { var t = order[(pos + j) % k]; if (best < 0 || teams[t].members.length < teams[best].members.length) best = t; }
+        teams[best].members.push(s); pos = (order.indexOf(best) + 1) % k;
+      });
     });
     return teams;
   }
+  MK._makeTeams = makeTeams;
 
   // ---------- شاشة ما قبل البدء ----------
   MK.startScreen = function (act, tpl, onStart, onCancel) {
     var scored = !tpl.noScore && tpl.id !== 'erase';
     var cls = !MK.classes.classes.length || MK.settings.lastClass === 'none' ? null : (findClass(MK.settings.lastClass) || MK.classes.classes[0]);
-    var st = { who: (act.settings.levels && act.settings.levels.length) ? 'level' : 'all', levels: (act.settings.levels || []).slice(), mode: tpl.preferTeams ? 'teams' : 'solo', size: 4, nTeams: 2, teams: null };
+    var st = { who: (act.settings.levels && act.settings.levels.length) ? 'level' : 'all', levels: (act.settings.levels || []).slice(), mode: tpl.preferTeams ? 'teams' : 'solo', nTeams: null, teams: null, timer: +act.settings.timer || 0, moving: null };
     var scr = h('div', { class: 'start-screen' });
     var body = h('div', { class: 'start-body' });
     scr.appendChild(h('div', { class: 'start-card' },
@@ -314,12 +317,18 @@
         var sub = null;
         if (tpl.twoTeams && st.mode === 'teams') {
           sub = h('div', { class: 'start-sub' }, cls ? 'تُقسم الشعبة إلى فريقين متوازنين.' : 'يتنافس فريقان.');
-        } else if (st.mode === 'teams' && cls) {
-          sub = h('div', null, h('div', { class: 'start-sub' }, 'عدد الطلاب في كل فريق'),
-            MK.choice([2, 3, 4, 5, 6].map(function (n) { return { value: n, label: String(n) }; }), st.size, function (v) { st.size = v; st.teams = null; draw(); }, { label: 'عدد الطلاب في كل فريق' }));
         } else if (st.mode === 'teams') {
+          var np = cls ? pool().length : 99, maxT = Math.max(2, Math.min(tpl.maxTeams || 6, np));
+          if (st.nTeams == null) st.nTeams = cls && np >= 16 ? 4 : 2;
+          st.nTeams = Math.min(st.nTeams, maxT);
+          var ns = []; for (var q = 2; q <= maxT; q++) ns.push(q);
           sub = h('div', null, h('div', { class: 'start-sub' }, 'عدد الفرق'),
-            MK.choice([2, 3, 4].map(function (n) { return { value: n, label: String(n) }; }), st.nTeams, function (v) { st.nTeams = v; st.teams = null; draw(); }, { label: 'عدد الفرق' }));
+            MK.choice(ns.map(function (n) { return { value: n, label: String(n) }; }), st.nTeams, function (v) { st.nTeams = v; st.teams = null; draw(); }, { label: 'عدد الفرق' }),
+            cls && np >= 2 ? h('div', { class: 'start-sub' }, 'يُوزَّع ' + ar(np) + ' طالبًا بالتساوي، ومن كل مستوى في كل فريق بقدر الإمكان.') : null);
+        }
+        if (tpl.timerOk) {
+          var tv = [15, 30, 45, 60, 90]; if (st.timer && tv.indexOf(st.timer) < 0) { tv.push(st.timer); tv.sort(function (a, b) { return a - b; }); }
+          body.appendChild(row('الوقت لكل سؤال', MK.choice(tv.map(function (v) { return { value: v, label: ar(v) + ' ثانية' }; }).concat([{ value: 0, label: 'بلا وقت' }]), st.timer, function (v) { st.timer = v; }, { label: 'الوقت لكل سؤال' })));
         }
         body.appendChild(row('طريقة اللعب', MK.choice(modeOpts, st.mode, function (v) { st.mode = v; st.teams = null; draw(); }, { label: 'طريقة اللعب' }), sub));
         if (st.mode === 'teams') drawTeams();
@@ -334,10 +343,11 @@
     }
     function drawTeams() {
       if (!st.teams) {
+        st.moving = null;
         if (cls) {
           var p = pool();
           if (p.length < 2) { body.appendChild(h('div', { class: 'err' }, 'المشاركون أقل من أن يُوزَّعوا على فرق.')); return; }
-          st.teams = tpl.twoTeams ? makeTeams(p, Math.ceil(p.length / 2)) : makeTeams(p, st.size);
+          st.teams = makeTeams(p, tpl.twoTeams ? 2 : st.nTeams);
         } else {
           var nm = MK.shuffle(TEAM_NAMES);
           st.teams = []; for (var i = 0; i < (tpl.twoTeams ? 2 : st.nTeams); i++) st.teams.push({ name: nm[i], members: [] });
@@ -347,20 +357,36 @@
       st.teams.forEach(function (t, i) {
         var nameIn = h('input', { type: 'text', 'aria-label': 'اسم الفريق ' + (i + 1) }); nameIn.value = t.name;
         nameIn.addEventListener('input', function () { t.name = nameIn.value; });
-        grid.appendChild(h('div', { class: 'team-card c' + (i % 4) },
-          h('div', { class: 'team-name' }, h('span', null, 'فريق'), nameIn),
-          t.members.length ? h('ul', null, t.members.map(function (s) { return h('li', null, s.name); })) : null));
+        var mv = st.moving;
+        var card = h('div', { class: 'team-card c' + (i % 4) + (mv && mv.from !== i ? ' drop' : '') },
+          h('div', { class: 'team-name' }, h('span', null, 'فريق'), nameIn, cls ? h('em', { class: 'team-n' }, ar(t.members.length)) : null),
+          t.members.length ? h('ul', null, t.members.map(function (s) {
+            var on = mv && mv.s === s;
+            return h('li', { class: 'mv' + (on ? ' sel' : ''), title: 'اضغط لنقل الطالب إلى فريق آخر', onclick: function (e) { e.stopPropagation(); st.moving = on ? null : { s: s, from: i }; draw(); } },
+              s.name, s.level ? h('span', { class: 'lv' }, { a: 'أ', b: 'ب', c: 'ج' }[s.level] || '') : null);
+          })) : null,
+          mv && mv.from !== i ? h('button', { type: 'button', class: 'btn small team-drop', onclick: function () { moveTo(i); } }, '⬅ انقل «' + mv.s.name + '» إلى هنا') : null);
+        if (mv && mv.from !== i) card.addEventListener('click', function (e) { if (e.target.tagName !== 'INPUT') moveTo(i); });
+        grid.appendChild(card);
       });
+      function moveTo(i) {
+        var mv = st.moving; if (!mv) return;
+        var from = st.teams[mv.from].members, k = from.indexOf(mv.s); if (k >= 0) from.splice(k, 1);
+        st.teams[i].members.push(mv.s); st.moving = null; MK.sound.click(); draw();
+      }
       body.appendChild(grid);
-      if (cls) body.appendChild(h('button', { type: 'button', class: 'btn soft', onclick: function () { st.teams = null; draw(); MK.sound.flip(); } }, MK.icon('redo'), 'وزّع من جديد'));
+      if (cls) body.appendChild(h('div', { class: 'team-tools' },
+        h('button', { type: 'button', class: 'btn soft', onclick: function () { st.teams = null; draw(); MK.sound.flip(); } }, MK.icon('redo'), 'أعد التوزيع'),
+        h('span', { class: 'hint' }, st.moving ? 'اضغط الفريق الذي تريد نقل «' + st.moving.s.name + '» إليه، أو اضغط اسمه مرة أخرى للإلغاء.' : 'لنقل طالب: اضغط اسمه، ثم اضغط الفريق الجديد.')));
     }
     function go() {
       MK.settings.lastClass = cls ? cls.id : 'none'; MK.saveSettings();
       if (cls && st.who === 'level' && !st.levels.length) { MK.toast('اختر مستوى واحدًا على الأقل'); return; }
       if (cls && !st.keepRound && cls.picked) { var pids2 = pool().map(function (s) { return s.id; }); cls.picked = cls.picked.filter(function (id) { return pids2.indexOf(id) < 0; }); MK.saveClasses(); }
-      var opts = { cls: cls, pool: pool(), hideNames: !!(cls && st.who === 'level'), mode: scored ? st.mode : 'solo', teams: null };
+      var opts = { cls: cls, pool: pool(), hideNames: !!(cls && st.who === 'level'), mode: scored ? st.mode : 'solo', teams: null, timer: tpl.timerOk ? st.timer : null };
       if (opts.mode === 'teams') {
         if (!st.teams) return;
+        if (cls && st.teams.some(function (t) { return !t.members.length; })) { MK.toast('في أحد الفرق لا يوجد طلاب. انقل إليه طالبًا أو قلّل عدد الفرق.'); return; }
         opts.teams = st.teams.map(function (t, i) { return { name: (t.name || '').trim() || TEAM_NAMES[i], members: t.members, score: 0 }; });
       }
       scr.remove();

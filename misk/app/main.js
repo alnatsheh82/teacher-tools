@@ -1,7 +1,7 @@
 /* مِسك الختام — الشاشات: القائمة الجانبية، أنشطتي، اختيار القالب، المحرّر، العرض، الإعدادات */
 (function () {
   var MK = window.MK, h = MK.h, ar = MK.toArabicDigits;
-  var VERSION = '3.2.0';
+  var VERSION = '3.3.0';
   var RIGHTS = '© 2026 مِسك الختام — فكرة وتصميم: أ. محمد سعيد النتشة، مدرسة قطر التقنية الثانوية للبنين. جميع الحقوق محفوظة.';
   var GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'].map(function (g) { return 'الصف ' + g; });
   var TERMS = ['الأول', 'الثاني'];
@@ -548,6 +548,9 @@
 
   function run(act, tpl, fromEditor, prevTheme, o) {
     var teams = o.mode === 'teams';
+    // الوقت المختار في شاشة البدء لهذا العرض فقط، دون تغيير النشاط المحفوظ
+    var orig = act;
+    if (o.timer != null && tpl.timerOk && +o.timer !== (+act.settings.timer || 0)) act = Object.assign({}, act, { settings: Object.assign({}, act.settings, { timer: +o.timer }) });
     // الجولات: عدة أنشطة في عرض واحد
     var R = act.template === 'rounds' ? { list: act._list || [], idx: 0, res: [] } : null;
     var curAct = R ? R.list[0] : act, curTpl = R ? MK.templates[curAct.template] : tpl;
@@ -620,8 +623,8 @@
       if (pop) { pop.remove(); pop = null; colorBtn.setAttribute('aria-expanded', 'false'); return; }
       pop = h('div', { class: 'color-pop' }, MK.themePicker(document.body.getAttribute('data-theme'), function (id) {
         MK.setTheme(id); setMascot();
-        if (!act.sample && !fromEditor) { act.theme = id; MK.store.save(act).catch(function () { }); }
-        else if (fromEditor) act.theme = id;
+        if (!orig.sample && !fromEditor) { act.theme = orig.theme = id; MK.store.save(orig).catch(function () { }); }
+        else if (fromEditor) act.theme = orig.theme = id;
       }));
       stage.appendChild(pop); colorBtn.setAttribute('aria-expanded', 'true');
       var br = colorBtn.getBoundingClientRect(), sr = stage.getBoundingClientRect();

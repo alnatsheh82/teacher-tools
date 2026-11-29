@@ -124,8 +124,10 @@
           var left = c.minutes * 60;
           var draw = function () { tm.textContent = ar(Math.floor(left / 60)) + ':' + ar(String(left % 60).padStart(2, '0')); tm.classList.toggle('low', left <= 30); };
           draw();
-          tick = setInterval(function () { if (MK.paused) return; left--; draw(); ctx.setProgress(1 - left / (c.minutes * 60)); if (left <= 0) { stop(); MK.sound.timeup(); tm.textContent = T('سلّموا تذاكركم'); tm.classList.add('done'); } }, 1000);
-          body.appendChild(tm);
+          var held = false, pb = h('button', { type: 'button', class: 'timer-pause' }, '⏸ ' + T('إيقاف'));
+          pb.onclick = function () { held = !held; pb.textContent = held ? '▶ ' + T('متابعة') : '⏸ ' + T('إيقاف'); pb.setAttribute('aria-pressed', held); tm.classList.toggle('held', held); };
+          tick = setInterval(function () { if (MK.paused || held) return; left--; draw(); ctx.setProgress(1 - left / (c.minutes * 60)); if (left <= 0) { stop(); MK.sound.timeup(); tm.textContent = T('سلّموا تذاكركم'); tm.classList.add('done'); pb.remove(); } }, 1000);
+          body.appendChild(h('div', { class: 'ex-tline' }, tm, pb));
         }
         var grid = h('div', { class: 'ex-cards' + (ps.length > 3 ? ' many' : '') });
         ps.forEach(function (p, i) {
@@ -369,6 +371,7 @@
   function cellRC(B, x) { var r = Math.floor((x - 1) / B.cols), c = (x - 1) % B.cols; if (r % 2) c = B.cols - 1 - c; return { row: B.rows - 1 - r, col: B.cols - 1 - c }; }
   var COLORS = ['#c0392b', '#2471a3', '#d4a017', '#7d3c98'];
   var ladder = quizish('ladder', 'السلّم والثعبان', 'order', 'لوحة بنرد للفرق: من وقف عند سلّم أجاب ليصعد، ومن وقف عند ثعبان أجاب لينجو.', {
+    maxTeams: 4,
     blank: function () { var b = MK.templates.quiz.blank(); b.questions = [0, 1, 2, 3, 4, 5].map(function () { return { q: '', options: ['', '', '', ''], correct: 0 }; }); b.size = 30; return b; },
     options: function (c) {
       return [h('div', { class: 'field' }, h('label', null, 'حجم اللوحة'), MK.choice([{ value: 30, label: '30 مربعًا (أسرع)' }, { value: 50, label: '50 مربعًا' }], c.size || 30, function (v) { c.size = v; }, { label: 'حجم اللوحة' })),

@@ -153,20 +153,27 @@
     ctx.foot.appendChild(b); b.focus();
   }
   MK.startTimer = startTimer; MK.nextBtn = nextBtn;
+  // المؤقت، ومعه زر «إيقاف» يوقف العدّ ويبقي السؤال ظاهرًا، ثم «متابعة» من حيث توقف
   function startTimer(ctx, sec, onEnd) {
     if (!sec) return { el: null, stop: function () { } };
-    var el = h('div', { class: 'timer', role: 'timer', 'aria-label': 'الوقت المتبقي' }, h('span', null, ar(sec)));
-    var left = sec, t = setInterval(function () {
-      if (MK.paused) return;
+    var ring = h('div', { class: 'timer', role: 'timer', 'aria-label': MK.t('الوقت المتبقي') }, h('span', null, ar(sec)));
+    var held = false, left = sec, t;
+    var pb = h('button', { type: 'button', class: 'timer-pause' });
+    function label() { MK.clear(pb); pb.appendChild(document.createTextNode(held ? '▶ ' + MK.t('متابعة') : '⏸ ' + MK.t('إيقاف'))); pb.setAttribute('aria-pressed', held ? 'true' : 'false'); }
+    pb.addEventListener('click', function (e) { e.stopPropagation(); held = !held; ring.classList.toggle('held', held); el.classList.toggle('held', held); label(); });
+    label();
+    var el = h('div', { class: 'timer-wrap' }, ring, pb);
+    t = setInterval(function () {
+      if (MK.paused || held) return;
       left--;
       if (left > 0 && left <= 5 && MK.sound.count) MK.sound.count();
-      el.style.setProperty('--p', left / sec);
-      el.firstChild.textContent = ar(Math.max(left, 0));
-      if (left <= 5) el.classList.add('low');
+      ring.style.setProperty('--p', left / sec);
+      ring.firstChild.textContent = ar(Math.max(left, 0));
+      if (left <= 5) ring.classList.add('low');
       if (left > 0 && left <= 5) MK.sound.tick();
-      if (left <= 0) { clearInterval(t); MK.sound.timeup(); onEnd(); }
+      if (left <= 0) { clearInterval(t); pb.disabled = true; MK.sound.timeup(); onEnd(); }
     }, 1000);
-    return { el: el, stop: function () { clearInterval(t); } };
+    return { el: el, stop: function () { clearInterval(t); pb.disabled = true; pb.style.visibility = 'hidden'; } };
   }
 
   // ====== ١) صح أم خطأ ======

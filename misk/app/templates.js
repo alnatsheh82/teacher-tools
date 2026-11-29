@@ -79,16 +79,15 @@
         return { q: q.q, explain: q.explain, opts: c.shuffleOpts ? MK.shuffle(opts) : opts };
       });
       if (c.shuffleQ) qs = MK.shuffle(qs);
-      var idx = 0, timer = null, correctCount = 0;
-      function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+      var idx = 0, tm = null, correctCount = 0;
+      function stopTimer() { if (tm) { tm.stop(); tm = null; } }
       function show() {
         stopTimer();
         var q = qs[idx], body = MK.clear(ctx.body);
         ctx.setProgress(idx / qs.length);
         MK.clear(ctx.foot);
-        var tEl = null;
-        if (timerSec) { tEl = h('div', { class: 'timer', role: 'timer', 'aria-label': MK.t('الوقت المتبقي') }, h('span', null, ar(timerSec))); }
-        body.appendChild(h('div', { class: 'q-top' }, h('div', { class: 'q-count' }, MK.t('السؤال ') + ar(idx + 1) + MK.t(' من ') + ar(qs.length)), tEl));
+        var tBox = h('div');
+        body.appendChild(h('div', { class: 'q-top' }, h('div', { class: 'q-count' }, MK.t('السؤال ') + ar(idx + 1) + MK.t(' من ') + ar(qs.length)), tBox));
         body.appendChild(h('div', { class: 'q-text' }, MK.rich(q.q)));
         var grid = h('div', { class: 'q-options' });
         var btns = q.opts.map(function (o, i) {
@@ -129,19 +128,7 @@
           }, last ? MK.t('النتيجة') : MK.t('السؤال التالي'), MK.icon(last ? 'check' : 'next')));
           ctx.foot.querySelector('button').focus();
         }
-        if (timerSec) {
-          var left = timerSec;
-          timer = setInterval(function () {
-            if (MK.paused) return;
-            left--;
-            if (left > 0 && left <= 5 && MK.sound.count) MK.sound.count();
-            tEl.style.setProperty('--p', left / timerSec);
-            tEl.firstChild.textContent = ar(Math.max(left, 0));
-            if (left <= 5) tEl.classList.add('low');
-            if (left > 0 && left <= 5) MK.sound.tick();
-            if (left <= 0) { MK.sound.timeup(); answer(-1); }
-          }, 1000);
-        }
+        if (timerSec) { tm = MK.startTimer(ctx, timerSec, function () { tm = null; answer(-1); }); if (tm.el) tBox.appendChild(tm.el); }
       }
       show();
       return stopTimer;

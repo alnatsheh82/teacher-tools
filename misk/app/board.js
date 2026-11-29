@@ -7,6 +7,22 @@
 
   function blankCol(n, name) { var cells = []; for (var i = 0; i < n; i++) cells.push({ q: '', a: '' }); return { name: name || '', cells: cells }; }
   var MAXQ = 8;
+  // يصغّر خط اسم الفريق حتى يتسع كاملًا داخل الخانة
+  function fitOwner(tile) {
+    var sp = tile.querySelector('.bd-owner'); if (!sp) return;
+    var rg = document.createRange();
+    function over() {
+      var b = tile.getBoundingClientRect(); rg.selectNodeContents(sp); var r = rg.getBoundingClientRect();
+      return r.width > b.width - 10 || r.height > b.height - 8;
+    }
+    var fs = Math.max(10, Math.min(40, tile.clientHeight * 0.42 || 24));
+    sp.style.fontSize = fs + 'px';
+    for (var i = 0; i < 60 && fs > 9 && over(); i++) { fs -= 1; sp.style.fontSize = fs + 'px'; }
+    // يعاد الضبط كلما تغيّر حجم الخانة (تكبير الشاشة أو تصغيرها)
+    if (!tile._fitRO && window.ResizeObserver) { var lastW = 0, lastH = 0; tile._fitRO = new ResizeObserver(function () { var w = tile.clientWidth, hh = tile.clientHeight; if (Math.abs(w - lastW) > 1 || Math.abs(hh - lastH) > 1) { lastW = w; lastH = hh; fitOwner(tile); } }); tile._fitRO.observe(tile); }
+  }
+  MK._fitOwner = fitOwner;
+  
   // قيمة السؤال في الصف ri: القيم المختارة، ثم تستمر بالخطوة نفسها
   function valAt(c, ri) { var b = VALS[c.vals || 'a']; if (ri < b.length) return b[ri]; var st = b[b.length - 1] - b[b.length - 2]; return b[b.length - 1] + st * (ri - b.length + 1); }
   function valsFor(c, n) { var out = []; for (var i = 0; i < n; i++) out.push(valAt(c, i)); return out; }
@@ -231,7 +247,7 @@
             MK.sound.correct(); ctx.mascot('cheer');
           } else { ctx.wrong(); MK.sound.wrong(); ctx.mascot('sad'); }
           tile.classList.add('used', ok ? 'won' : 'lost');
-          if (ok && ctx.teamCount && teamCount() > 1) tile.textContent = ctx.teamName();
+          if (ok && ctx.teamCount && teamCount() > 1) { MK.clear(tile); tile.appendChild(h('span', { class: 'bd-owner' }, ctx.teamName())); fitOwner(tile); }
           used++; ctx.setProgress(used / total);
           over.remove();
           if (!chance && teamCount() > 1) ctx.nextTurn();
