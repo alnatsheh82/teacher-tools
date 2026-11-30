@@ -1313,3 +1313,10 @@ body.player .layout{display:none}
   .act-card .row>.btn.small{flex:1 1 100%;justify-content:center}
   .act-card .row>.spacer{display:none}
 }
+/* 3.3.4: في كل البطاقات «عرض» كبير في سطر وحده، والأزرار الصغيرة تتوزع بالتساوي على العرض نفسه */
+.act-card .row{flex-wrap:wrap;row-gap:8px;gap:8px}
+.act-card .row>.spacer{display:none}
+.act-card .row>.btn.small{flex:1 1 100%;justify-content:center;min-height:52px;font-size:19px}
+.act-card .row>.btn.small svg{width:20px;height:20px}
+.act-card .row>.mini-x{flex:1 1 0;width:auto;height:40px;min-width:0;border-radius:10px}
+.act-card .row>.mini-x.scorm-x{flex:1.4 1 0;font-size:11px;padding:0 4px}
