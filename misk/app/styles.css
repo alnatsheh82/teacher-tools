@@ -1306,3 +1306,10 @@ body.player .layout{display:none}
 .act-card .row>.btn.small{padding-inline:12px}
 .act-card .row>.mini-x,.act-card .row>.btn{flex:none}
 .act-card .mini-x svg{flex:none}
+/* البطاقة الضيقة: «عرض» في سطر، والأزرار الصغيرة كلها في السطر التالي */
+.act-card{container-type:inline-size}
+@container (max-width: 360px){
+  .act-card .row{flex-wrap:wrap;row-gap:8px}
+  .act-card .row>.btn.small{flex:1 1 100%;justify-content:center}
+  .act-card .row>.spacer{display:none}
+}

@@ -2,13 +2,13 @@
  "_ملاحظة": "ملف تحديثات مِسك الختام وحده، مستقل عن بقية أدوات المعلمين. يُبنى مع كل إصدار، فلا تعدّله يدويًا.",
  "misk-alkhitam": {
   "name": "مِسك الختام",
-  "number": "3.3.2",
-  "version": "3.3.2",
+  "number": "3.3.3",
+  "version": "3.3.3",
   "date": "2026-11-30",
   "dir": "misk",
-  "message": "صدر مِسك الختام 3.3.2.",
+  "message": "صدر مِسك الختام 3.3.3.",
   "notes": [
-   "أنشطتي: ظهرت أيقونات أزرار بطاقة النشاط (تعديل، تصدير، نسخة، حذف) بعد أن كانت تنضغط فتظهر فارغة على الشاشات الأصغر."
+   "أنشطتي: أزرار بطاقة النشاط تظهر كاملة في كل الأنشطة وعلى كل الشاشات؛ في البطاقة الضيقة يكون «عرض» في سطر والأزرار الصغيرة في السطر التالي."
   ],
   "download": "https://github.com/alnatsheh82/teacher-tools/raw/main/downloads/%D9%85%D8%B3%D9%83%20%D8%A7%D9%84%D8%AE%D8%AA%D8%A7%D9%85.zip",
   "files": {
@@ -22,7 +22,7 @@
    "app/helpers.js": "c670c2b4df02e1e0a51a7b21de2adb0f37edf200c638902aa7a972c70563ee29",
    "app/icon-32.png": "81b2fe31419a9bcb6373814be46b173a2703f2c35c9811107da4c0d6c179d19e",
    "app/import.js": "1427a01e11e05431fe05c6b876b0be08a73e03d16336894b18280f601ce13e2e",
-   "app/main.js": "69173171f149df7fc396f496c4e6426a4d9eaf0b75884aa538c1df90ae223740",
+   "app/main.js": "94d77762e26e5a83ade6e5ca20f5fcceff709757a737a155200619905d144443",
    "app/misk.ico": "a79c5537445b2b281d925871094929c8ac2e49fe19e771e7e09a6cbf1116f17d",
    "app/rounds-import.js": "801e4756185dec73a1c475ac5b1a5556049a56599f2e19e450e9c34dd9f70414",
    "app/samples.js": "5d61db7a7159a166ed1fa1faab0d78073c9265596827e09d0cf4f89d285751ce",
@@ -30,7 +30,7 @@
    "app/shared/fonts.js": "d3b1411174b16e51a5d06b65e321ca9865ad2cbc640d0703f0f2d4aecbdfe638",
    "app/shared/quran-data.js": "fc4cc1b8e23ebe2776a14b3c9626c65020df5545c7bcbbc04647f9bdce62bc7d",
    "app/storage.js": "a920913f30ea3136cd02b273cb48f455355e9370cedc00e11597c54f84806d31",
-   "app/styles.css": "181fded48496594223f60fe73e7210578478fd94adaee4b628bd54205d41c760",
+   "app/styles.css": "0d3fd3151314fc59a08aebc02011c3f5e7d52161cb4e4a2404fc1bc0429c3675",
    "app/templates.js": "f69e35939e667f8e30e029372b89544ba61a01457fbb28107bf2407e4bc7f71b",
    "app/templates2.js": "22d4b6bfb88edd226558e03596fe23579354b637a67fa9155925e9b8297a19f9",
    "app/templates3.js": "69e9062dba8d8fb4ae806294236a38765d201038b3d13e4f5b0d61c9cc02191e",
