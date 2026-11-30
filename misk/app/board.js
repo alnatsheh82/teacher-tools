@@ -224,16 +224,17 @@
           tm.stop(); MK.clear(card); head();
           var sec = chance ? 10 : (+ctx.act.settings.timer || 0);
           var tbox = h('div', { class: 'bd-timer' }); card.appendChild(tbox);
-          tm = MK.startTimer(ctx, sec, function () { reveal(); });
+          // انتهاء الوقت لا يُظهر الإجابة: تظهر فقط بزر «أظهر الإجابة»
+          tm = MK.startTimer(ctx, sec, function () { if (!tbox.isConnected) return; elapsed = sec; MK.clear(tbox).appendChild(h('div', { class: 'bd-timeup' }, '⏰ ' + MK.t('انتهى الوقت'))); });
           if (tm.el) tbox.appendChild(tm.el);
           card.appendChild(h('div', { class: 'bd-acts' },
             h('button', { type: 'button', class: 'btn big', onclick: reveal }, MK.icon('eye'), MK.t('أظهر الإجابة')),
             !chance && teamCount() > 1 ? h('button', { type: 'button', class: 'btn big soft', onclick: giveChance }, MK.icon('next'), MK.t('فرصة للفريق الآخر')) : null));
         }
-        function giveChance() { tm.stop(); MK.sound.wrong(); ctx.mascot('sad'); ctx.nextTurn(); chance = true; ask(); }
+        function giveChance() { tm.stop(); elapsed = 0; t0 = performance.now(); MK.sound.wrong(); ctx.mascot('sad'); ctx.nextTurn(); chance = true; ask(); }
         // المرحلة الثانية: الإجابة ظاهرة، ثم الدرجة
         function reveal() {
-          if (shown) return; shown = true; tm.stop(); elapsed = (performance.now() - t0) / 1000;
+          if (shown) return; shown = true; tm.stop(); if (!elapsed) elapsed = (performance.now() - t0) / 1000;
           MK.sound.reveal(); MK.clear(card); head();
           card.appendChild(h('div', { class: 'bd-ans' }, MK.t('الإجابة: '), h('b', null, MK.rich(cell.a || '—'))));
           card.appendChild(h('div', { class: 'bd-acts' },

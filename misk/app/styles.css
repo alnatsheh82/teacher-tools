@@ -1299,3 +1299,4 @@ body.player .layout{display:none}
 .team-drop{margin-top:8px;width:100%}
 .team-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .ex-tline{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin-bottom:12px}.ex-tline .ex-timer{margin:0}.ex-timer.held{color:var(--muted);border-color:var(--muted)}
+.bd-timeup{font-weight:900;font-size:clamp(20px,2vw,30px);color:var(--bad);background:var(--surface2);border-radius:999px;padding:8px 24px;animation:pop .35s}
