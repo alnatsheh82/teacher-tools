@@ -1300,3 +1300,9 @@ body.player .layout{display:none}
 .team-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 .ex-tline{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin-bottom:12px}.ex-tline .ex-timer{margin:0}.ex-timer.held{color:var(--muted);border-color:var(--muted)}
 .bd-timeup{font-weight:900;font-size:clamp(20px,2vw,30px);color:var(--bad);background:var(--surface2);border-radius:999px;padding:8px 24px;animation:pop .35s}
+/* 3.3.2: أزرار بطاقة النشاط لا تنضغط فتختفي أيقوناتها */
+.act-card .row{flex-wrap:nowrap;gap:5px}
+.act-card .row>.mini-x{width:32px;height:32px;border-radius:9px}.act-card .row>.mini-x.scorm-x{width:auto;padding:0 5px;font-size:10px;letter-spacing:0}
+.act-card .row>.btn.small{padding-inline:12px}
+.act-card .row>.mini-x,.act-card .row>.btn{flex:none}
+.act-card .mini-x svg{flex:none}
