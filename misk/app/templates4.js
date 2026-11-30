@@ -79,7 +79,7 @@
       }
       box.appendChild(part('useCheck', 'سؤال تحقق', 'سؤال قصير عن صلب الدرس', U.bindInput(h('textarea', { rows: 2, placeholder: 'مثال: ما الفرق بين الفرض والواجب؟' }), c, 'checkQ')));
       box.appendChild(part('useComplete', 'أكمل الجملة', null, U.bindInput(h('input', { type: 'text' }), c, 'completeS')));
-      box.appendChild(part('use321', h('span', { dir: 'ltr' }, '3-2-1'), P321.map(function (x) { return ar(x[0]) + ' ' + x[1]; }).join('، ')));
+      box.appendChild(part('use321', h('bdi', { dir: 'ltr', style: { whiteSpace: 'nowrap', display: 'inline-block' } }, '3-2-1'), P321.map(function (x) { return x[1] + ' (' + ar(x[0]) + ')'; }).join('، ')));
       box.appendChild(part('useTraffic', 'إشارة المرور', 'أخضر وأصفر وأحمر لتقييم الفهم'));
       var ex = h('div', { class: 'item-box' }, h('b', null, 'أسئلة أخرى (اختياري)'));
       c.extra.forEach(function (q, i) {

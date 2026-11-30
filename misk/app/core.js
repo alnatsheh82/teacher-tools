@@ -202,7 +202,7 @@ window.MK = MK;
     bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(bg);
-    var f = m.querySelector('input,button'); if (f) f.focus();
+    var f = m.querySelector('input,button'); if (f) f.focus({ preventScroll: true }); m.scrollTop = 0;
     return close;
   };
   MK.confirm = function (title, text, okLabel, onOk, danger) {

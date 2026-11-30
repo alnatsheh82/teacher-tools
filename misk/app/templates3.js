@@ -227,7 +227,9 @@
         cards = MK.shuffle(cards);
         var n = cards.length, cols = n <= 8 ? 4 : n <= 12 ? 4 : n <= 16 ? 4 : 5;
         var info = h('div', { class: 'mm-info' });
-        var grid = h('div', { class: 'mm-grid', style: { gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))' } });
+        // عرض الشبكة بحسب ارتفاع الشاشة حتى تظهر كل الصفوف دون قص
+        var mmRows = Math.ceil(cards.length / cols), mmK = (cols * 4) / (mmRows * 3);
+        var grid = h('div', { class: 'mm-grid', style: { gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))', width: 'min(1100px, 100%, calc((100vh - 250px - ' + (mmRows - 1) * 14 + 'px) * ' + mmK.toFixed(3) + ' + ' + (cols - 1) * 14 + 'px))' } });
         body.appendChild(info); body.appendChild(grid);
         var open = [], busy = false, left = set.length;
         function drawInfo() { info.textContent = T('الأزواج: ') + ar(found) + T(' من ') + ar(ps.length) + '   •   ' + T('المحاولات: ') + ar(attempts); }

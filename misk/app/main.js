@@ -1,7 +1,7 @@
 /* مِسك الختام — الشاشات: القائمة الجانبية، أنشطتي، اختيار القالب، المحرّر، العرض، الإعدادات */
 (function () {
   var MK = window.MK, h = MK.h, ar = MK.toArabicDigits;
-  var VERSION = '3.3.4';
+  var VERSION = '3.3.5';
   var RIGHTS = '© 2026 مِسك الختام — فكرة وتصميم: أ. محمد سعيد النتشة، مدرسة قطر التقنية الثانوية للبنين. جميع الحقوق محفوظة.';
   var GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'].map(function (g) { return 'الصف ' + g; });
   var TERMS = ['الأول', 'الثاني'];
@@ -64,14 +64,14 @@
     var m = MK.clear(mainEl);
     var P = MK.profile || {};
     m.appendChild(h('section', { class: 'home-hero' },
-      MK.logo(120, { face: document.body.getAttribute('data-theme') === 'fun' }),
+      MK.logo(96, { face: document.body.getAttribute('data-theme') === 'fun' }),
       h('div', { class: 'txt' }, h('h1', null, 'مِسك الختام'), h('p', null, MK.DESC),
         (P.school || P.teacher) ? h('div', { class: 'home-school' }, P.logo ? h('img', { src: P.logo, alt: '' }) : null, h('span', null, [P.teacher, P.school].filter(Boolean).join(' — '))) : null)));
     var note = folderLine(); if (note) m.appendChild(note);
     m.appendChild(draftLine());
     var upSlot = h('div'); m.appendChild(upSlot); MK.updater.auto(upSlot);
     var bkSlot = h('div'); m.appendChild(bkSlot);
-    var quick = [['new', 'plus', 'نشاط جديد', 'سبعة وعشرون قالبًا'], ['ww', 'upload', 'من Wordwall', 'الصق نص نشاطك فيُنشأ هنا'], ['acts', 'folder', 'أنشطتي', 'كل أنشطتك مرتبة بالدروس'], ['profile', 'users', 'ملفي وشُعَبي', 'بياناتك والطلاب'], ['samples', 'copy', 'أمثلة جاهزة', 'جرّب قبل أن تصنع']];
+    var quick = [['new', 'plus', 'نشاط جديد', 'ثلاثون قالبًا'], ['ww', 'upload', 'من Wordwall', 'الصق نص نشاطك فيُنشأ هنا'], ['acts', 'folder', 'أنشطتي', 'كل أنشطتك مرتبة بالدروس'], ['profile', 'users', 'ملفي وشُعَبي', 'بياناتك والطلاب'], ['samples', 'copy', 'أمثلة جاهزة', 'جرّب قبل أن تصنع']];
     m.appendChild(h('div', { class: 'quick' }, quick.map(function (q) {
       return h('button', { type: 'button', class: 'quick-btn', onclick: function () { if (q[0] === 'ww') MK.openWordwall(function (act) { openEditor(act, true); editorDirty = true; }); else go(q[0]); } }, h('span', { class: 'ico' }, MK.icon(q[1])), h('strong', null, q[2]), h('span', null, q[3]));
     })));
@@ -266,7 +266,7 @@
 
   function actCard(a, isSample) {
     var tpl = MK.templates[a.template];
-    var row = h('div', { class: 'row' },
+    var row = h('div', { class: 'row act-row' },
       h('button', { type: 'button', class: 'btn small', onclick: function () { play(a); } }, MK.icon('play'), 'عرض'));
     if (isSample) {
       row.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { createLike(a); } }, MK.icon('copy'), 'أنشئ مثله'));
@@ -616,10 +616,10 @@
     var fullBtn = h('button', { type: 'button', class: 'icon-btn', title: 'ملء الشاشة', 'aria-label': 'ملء الشاشة', onclick: function () {
       if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) stage.requestFullscreen();
     } }, MK.icon('full'));
-    var exitBtn = h('button', { type: 'button', class: 'icon-btn', onclick: exit }, MK.icon('close'), 'خروج');
+    var exitBtn = h('button', { type: 'button', class: 'icon-btn', title: 'خروج', onclick: exit }, MK.icon('close'), 'خروج');
     // ألوان العرض أثناء اللعب
     var pop = null;
-    var colorBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-expanded': 'false', onclick: function () {
+    var colorBtn = h('button', { type: 'button', class: 'icon-btn', title: 'ألوان العرض', 'aria-expanded': 'false', onclick: function () {
       if (pop) { pop.remove(); pop = null; colorBtn.setAttribute('aria-expanded', 'false'); return; }
       pop = h('div', { class: 'color-pop' }, MK.themePicker(document.body.getAttribute('data-theme'), function (id) {
         MK.setTheme(id); setMascot();
@@ -680,9 +680,9 @@
     var tnameEl = h('span', { class: 'tname' });
     function drawTname() { tnameEl.textContent = R ? MK.t('الجولة ') + ar(R.idx + 1) + MK.t(' من ') + ar(R.list.length) + ' · ' + MK.t(curTpl.name) : MK.t(tpl.name); }
     drawTname();
-    var copyBtn = act.sample ? h('button', { type: 'button', class: 'icon-btn copy-btn', onclick: function () { exit(); MK.copySample(act); } }, MK.icon('copy'), 'انسخه وعدّل') : null;
+    var copyBtn = act.sample ? h('button', { type: 'button', class: 'icon-btn copy-btn', title: 'انسخه وعدّل', onclick: function () { exit(); MK.copySample(act); } }, MK.icon('copy'), 'انسخه وعدّل') : null;
     var stage = h('div', { id: 'stage', role: 'application', 'aria-label': 'عرض النشاط' },
-      h('div', { class: 'stage-bar' },
+      h('div', { class: 'stage-bar' + (teams && players.length > 2 ? ' many' : '') },
         schoolBlock(),
         h('div', { class: 'bar-mid' }, tnameEl, h('span', { class: 'title' }, act.title)),
         h('div', { class: 'bar-end' }, whoEl, rewardBox, scoresEl, whoBtn, copyBtn, colorBtn, muteBtn, fullBtn, exitBtn)),
