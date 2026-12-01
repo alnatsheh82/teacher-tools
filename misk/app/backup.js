@@ -51,6 +51,7 @@
     if (a.template === 'diagram') c.labels = (Array.isArray(raw.labels) ? raw.labels : []).filter(isObj).map(function (l) { return { text: String(l.text || ''), x: l.x == null ? null : +l.x, y: l.y == null ? null : +l.y }; });
     if (a.template === 'rounds') c.ids = (Array.isArray(raw.ids) ? raw.ids : []).filter(function (s) { return typeof s === 'string'; });
     if (typeof c.image === 'string' && c.image && !/^data:image\//.test(c.image)) c.image = '';
+    if (a.template === 'cmap' || a.template === 'ctable') (function walk(o) { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (k === 'img' && typeof o[k] === 'string' && o[k] && !/^data:image\//.test(o[k])) o[k] = ''; else walk(o[k]); }); })(c);
     if (a.template === 'venn') { c.n = c.n === 3 ? 3 : 2; c.cards.forEach(function (cd) { if (cd.img && !/^data:image\//.test(cd.img)) cd.img = ''; }); }
     x.content = c;
     // تحقق نهائي بقواعد القالب نفسه (الجولات تُتحقق عند العرض)

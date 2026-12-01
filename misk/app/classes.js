@@ -2,6 +2,8 @@
 (function () {
   var MK = window.MK, h = MK.h, ar = MK.toArabicDigits;
   var LEVELS = [{ value: 'a', label: 'أ' }, { value: 'b', label: 'ب' }, { value: 'c', label: 'ج' }];
+  var TEAM_NAMES_EN = ['Falcons', 'Stars', 'Knights', 'Champions', 'Pioneers', 'Creators', 'Elite', 'Scholars', 'Leaders', 'Achievers', 'Racers', 'Meteors'], teamLang = 'ar';
+  function teamNames() { return teamLang === 'en' ? TEAM_NAMES_EN : TEAM_NAMES; }
   var TEAM_NAMES = ['الصقور', 'النجوم', 'الفرسان', 'الأبطال', 'الروّاد', 'المبدعون', 'النخبة', 'العلماء', 'الأوائل', 'المتميزون', 'السبّاقون', 'الشهب'];
 
   MK.classes = { app: 'misk-classes', v: 1, classes: [] };
@@ -263,7 +265,7 @@
   // مع توزيع كل مستوى (أ ثم ب ثم ج) على الفرق بالدور حتى يكون في كل فريق من كل مستوى بقدر الإمكان
   function makeTeams(pool, k) {
     var n = pool.length; k = Math.max(1, Math.min(k, n));
-    var teams = [], names = MK.shuffle(TEAM_NAMES);
+    var teams = [], names = MK.shuffle(teamNames());
     for (var i = 0; i < k; i++) teams.push({ name: names[i % names.length], members: [] });
     var order = MK.shuffle(teams.map(function (_, i) { return i; })), pos = 0;
     ['a', 'b', 'c', ''].forEach(function (lv) {
@@ -280,6 +282,7 @@
 
   // ---------- شاشة ما قبل البدء ----------
   MK.startScreen = function (act, tpl, onStart, onCancel) {
+    teamLang = act.lang === 'en' ? 'en' : 'ar';
     var scored = !tpl.noScore && tpl.id !== 'erase';
     var cls = !MK.classes.classes.length || MK.settings.lastClass === 'none' ? null : (findClass(MK.settings.lastClass) || MK.classes.classes[0]);
     var st = { who: (act.settings.levels && act.settings.levels.length) ? 'level' : 'all', levels: (act.settings.levels || []).slice(), mode: tpl.preferTeams ? 'teams' : 'solo', nTeams: null, teams: null, timer: +act.settings.timer || 0, moving: null };
@@ -349,7 +352,7 @@
           if (p.length < 2) { body.appendChild(h('div', { class: 'err' }, 'المشاركون أقل من أن يُوزَّعوا على فرق.')); return; }
           st.teams = makeTeams(p, tpl.twoTeams ? 2 : st.nTeams);
         } else {
-          var nm = MK.shuffle(TEAM_NAMES);
+          var nm = MK.shuffle(teamNames());
           st.teams = []; for (var i = 0; i < (tpl.twoTeams ? 2 : st.nTeams); i++) st.teams.push({ name: nm[i], members: [] });
         }
       }
@@ -387,7 +390,7 @@
       if (opts.mode === 'teams') {
         if (!st.teams) return;
         if (cls && st.teams.some(function (t) { return !t.members.length; })) { MK.toast('في أحد الفرق لا يوجد طلاب. انقل إليه طالبًا أو قلّل عدد الفرق.'); return; }
-        opts.teams = st.teams.map(function (t, i) { return { name: (t.name || '').trim() || TEAM_NAMES[i], members: t.members, score: 0 }; });
+        opts.teams = st.teams.map(function (t, i) { return { name: (t.name || '').trim() || teamNames()[i], members: t.members, score: 0 }; });
       }
       scr.remove();
       onStart(opts);

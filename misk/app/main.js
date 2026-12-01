@@ -1,7 +1,7 @@
 /* مِسك الختام — الشاشات: القائمة الجانبية، أنشطتي، اختيار القالب، المحرّر، العرض، الإعدادات */
 (function () {
   var MK = window.MK, h = MK.h, ar = MK.toArabicDigits;
-  var VERSION = '3.4.0';
+  var VERSION = '3.5.0';
   var RIGHTS = '© 2026 مِسك الختام — فكرة وتصميم: أ. محمد سعيد النتشة، مدرسة قطر التقنية الثانوية للبنين. جميع الحقوق محفوظة.';
   var GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'].map(function (g) { return 'الصف ' + g; });
   var TERMS = ['الأول', 'الثاني'];
@@ -71,7 +71,7 @@
     m.appendChild(draftLine());
     var upSlot = h('div'); m.appendChild(upSlot); MK.updater.auto(upSlot);
     var bkSlot = h('div'); m.appendChild(bkSlot);
-    var quick = [['new', 'plus', 'نشاط جديد', 'واحد وثلاثون قالبًا'], ['ww', 'upload', 'من Wordwall', 'الصق نص نشاطك فيُنشأ هنا'], ['acts', 'folder', 'أنشطتي', 'كل أنشطتك مرتبة بالدروس'], ['profile', 'users', 'ملفي وشُعَبي', 'بياناتك والطلاب'], ['samples', 'copy', 'أمثلة جاهزة', 'جرّب قبل أن تصنع']];
+    var quick = [['new', 'plus', 'نشاط جديد', 'ثلاثة وثلاثون قالبًا'], ['ww', 'upload', 'من Wordwall', 'الصق نص نشاطك فيُنشأ هنا'], ['acts', 'folder', 'أنشطتي', 'كل أنشطتك مرتبة بالدروس'], ['profile', 'users', 'ملفي وشُعَبي', 'بياناتك والطلاب'], ['samples', 'copy', 'أمثلة جاهزة', 'جرّب قبل أن تصنع']];
     m.appendChild(h('div', { class: 'quick' }, quick.map(function (q) {
       return h('button', { type: 'button', class: 'quick-btn', onclick: function () { if (q[0] === 'ww') MK.openWordwall(function (act) { openEditor(act, true); editorDirty = true; }); else go(q[0]); } }, h('span', { class: 'ico' }, MK.icon(q[1])), h('strong', null, q[2]), h('span', null, q[3]));
     })));
@@ -329,7 +329,7 @@
       ['ختام الحصة', ['exit'], 'تقويم سريع في آخر دقائق الحصة: يعرف به المعلم من فهم الدرس ومن يحتاج مراجعة.'],
       ['أنشطة حصص المراجعة', ['board', 'show', 'tug', 'ladder'], 'مسابقات بين الفرق لمراجعة الدرس أو الوحدة أو الفصل.'],
       ['أسئلة واختبارات', ['quiz', 'tf', 'find']],
-      ['مطابقة وترتيب وتصنيف', ['match', 'memory', 'unjumble', 'order', 'group', 'venn', 'diagram']],
+      ['مطابقة وترتيب وتصنيف', ['match', 'memory', 'unjumble', 'order', 'group', 'venn', 'cmap', 'ctable', 'diagram']],
       ['نصوص وكلمات', ['erase', 'cloze', 'crossword', 'wordsearch']],
       ['عرض ونقاش واختيار', ['wheel', 'boxes', 'flash', 'tiles', 'randcards', 'talk']],
       ['ألعاب حركية', ['whack', 'balloon', 'maze', 'plane', 'fruit', 'speedsort']]

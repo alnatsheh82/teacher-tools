@@ -31,25 +31,26 @@
     var tot = (x.g || 0) + (x.y || 0) + (x.r || 0);
     return h('div', { class: 'ex-log' },
       h('b', null, dateStr(x.d) + (x.clsName ? ' · ' + x.clsName : '')),
-      tot ? h('span', { class: 'ex-dots' }, LIGHTS.map(function (L) { return h('span', { class: 'ex-dot ' + L.k }, ar(x[L.k] || 0)); })) : h('span', { class: 'hint' }, 'بلا عدّ للألوان'),
+      tot ? h('span', { class: 'ex-dots' }, LIGHTS.map(function (L) { return h('span', { class: 'ex-dot ' + L.k }, ar(x[L.k] || 0)); })) : h('span', { class: 'hint' }, T('بلا عدّ للألوان')),
       x.note ? h('span', { class: 'ex-note' }, x.note) : null);
   }
 
   // الطباعة: أربع تذاكر في صفحة A4
-  function printTickets(act) {
+  function printTickets(act) { var pl = MK.lang; MK.lang = act.lang === 'en' ? 'en' : 'ar'; try { printTickets0(act); } finally { MK.lang = pl; } }
+  function printTickets0(act) {
     var c = act.content, ps = prompts(c), P = MK.profile || {};
     var css = new URL('app/fonts.css', location.href).href;
     function one() {
       var s = '<div class="tk"><div class="hd">' + (P.logo ? '<img src="' + P.logo + '">' : '') + '<div><div class="sc">' + esc(P.school || '') + '</div><h1>تذكرة الخروج</h1><div class="ls">' + esc(act.title || '') + '</div></div></div>';
-      s += '<div class="meta">' + (c.showName ? '<span>الاسم: ................................</span>' : '') + '<span>الشعبة: ..........</span><span>التاريخ: ..........</span></div>';
+      s += '<div class="meta">' + (c.showName ? '<span>' + T('الاسم: ') + '................................</span>' : '') + '<span>الشعبة: ..........</span><span>التاريخ: ..........</span></div>';
       ps.forEach(function (p) {
-        if (p.k === '321') s += '<div class="p">' + P321.map(function (x) { var l = ''; for (var i = 0; i < x[0]; i++) l += '<i></i>'; return '<div class="r3"><b>' + x[0] + '</b> ' + x[1] + ':' + l + '</div>'; }).join('') + '</div>';
-        else if (p.k === 'traffic') s += '<div class="p tf"><div class="q">ظلّل لون فهمك للدرس:</div>' + LIGHTS.map(function (L) { return '<span><em style="border-color:' + L.col + '"></em>' + L.say + '</span>'; }).join('') + '</div>';
+        if (p.k === '321') s += '<div class="p">' + P321.map(function (x) { var l = ''; for (var i = 0; i < x[0]; i++) l += '<i></i>'; return '<div class="r3"><b>' + x[0] + '</b> ' + T(x[1]) + ':' + l + '</div>'; }).join('') + '</div>';
+        else if (p.k === 'traffic') s += '<div class="p tf"><div class="q">' + T('ظلّل لون فهمك للدرس:') + '</div>' + LIGHTS.map(function (L) { return '<span><em style="border-color:' + L.col + '"></em>' + T(L.say) + '</span>'; }).join('') + '</div>';
         else s += '<div class="p"><div class="q">' + esc(p.t) + '</div><i></i><i></i>' + (p.k === 'check' ? '<i></i>' : '') + '</div>';
       });
       return s + '</div>';
     }
-    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="' + css + '"><style>' +
+    var html = '<!DOCTYPE html><html lang="' + (MK.lang === 'en' ? 'en' : 'ar') + '" dir="' + (MK.lang === 'en' ? 'ltr' : 'rtl') + '"><head><meta charset="utf-8"><link rel="stylesheet" href="' + css + '"><style>' +
       '@page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:#222}' +
       '.pg{display:grid;grid-template-columns:97mm 97mm;grid-template-rows:140mm 140mm;width:194mm;height:280mm;overflow:hidden}' +
       '.tk{border:1px dashed #999;padding:4mm 5mm;overflow:hidden;min-height:0;font-size:9pt;line-height:1.45;display:flex;flex-direction:column;gap:1.6mm}' +
@@ -117,7 +118,7 @@
         stop();
         var body = MK.clear(ctx.body); MK.clear(ctx.foot); ctx.setProgress(0);
         var last = lastLog(act, ctx.cls);
-        if (last) body.appendChild(h('div', { class: 'ex-last' }, h('span', null, 'آخر تذكرة' + (last.clsName ? '' : '') + ': '), logLine(last)));
+        if (last) body.appendChild(h('div', { class: 'ex-last' }, h('span', null, T('آخر تذكرة: ')), logLine(last)));
         body.appendChild(h('h2', { class: 'ex-title' }, '🎫 ' + T('تذكرة الخروج')));
         var tm = h('div', { class: 'ex-timer' });
         if (c.minutes) {
@@ -132,39 +133,39 @@
         var grid = h('div', { class: 'ex-cards' + (ps.length > 3 ? ' many' : '') });
         ps.forEach(function (p, i) {
           var inner;
-          if (p.k === '321') inner = h('div', { class: 'ex-321' }, P321.map(function (x) { return h('div', null, h('b', null, ar(x[0])), ' ' + x[1]); }));
-          else if (p.k === 'traffic') inner = h('div', { class: 'ex-lights' }, LIGHTS.map(function (L) { return h('div', { class: 'ex-li ' + L.k }, h('i'), h('span', null, L.say)); }));
+          if (p.k === '321') inner = h('div', { class: 'ex-321' }, P321.map(function (x) { return h('div', null, h('b', null, ar(x[0])), ' ' + T(x[1])); }));
+          else if (p.k === 'traffic') inner = h('div', { class: 'ex-lights' }, LIGHTS.map(function (L) { return h('div', { class: 'ex-li ' + L.k }, h('i'), h('span', null, T(L.say))); }));
           else inner = h('div', { class: 'ex-q' }, MK.rich(p.t));
           grid.appendChild(h('div', { class: 'ex-card', style: { animationDelay: (i * 90) + 'ms' } }, inner));
         });
         body.appendChild(grid);
-        ctx.foot.appendChild(btn('اطبع التذاكر', 'download', function () { printTickets(act); }, 'ghost'));
-        ctx.foot.appendChild(btn(c.useTraffic ? 'عُدّ الألوان' : 'التالي', 'next', count));
+        ctx.foot.appendChild(btn(T('اطبع التذاكر'), 'download', function () { printTickets(act); }, 'ghost'));
+        ctx.foot.appendChild(btn(c.useTraffic ? T('عُدّ الألوان') : T('التالي'), 'next', count));
       }
       // الشاشة الثانية: عدّ الألوان وحفظ النتيجة
       function count() {
         stop(); MK.sound.flip();
         var body = MK.clear(ctx.body); MK.clear(ctx.foot); ctx.setProgress(1);
-        var n = { g: 0, y: 0, r: 0 }, note = h('textarea', { rows: 2, placeholder: 'ملاحظة للحصة القادمة (اختياري): ما الذي يحتاج مراجعة؟' });
+        var n = { g: 0, y: 0, r: 0 }, note = h('textarea', { rows: 2, placeholder: T('ملاحظة للحصة القادمة (اختياري): ما الذي يحتاج مراجعة؟') });
         body.appendChild(h('h2', { class: 'ex-title' }, c.useTraffic ? T('كم طالبًا في كل لون؟') : T('ملاحظة للحصة القادمة')));
         var bar = h('div', { class: 'ex-bar' }), cols = h('div', { class: 'ex-count' });
         function drawBar() {
           var t = n.g + n.y + n.r; MK.clear(bar);
-          LIGHTS.forEach(function (L) { if (n[L.k]) bar.appendChild(h('i', { class: L.k, style: { flex: n[L.k] } }, ar(Math.round(n[L.k] / t * 100)) + '٪')); });
-          if (!t) bar.appendChild(h('span', { class: 'hint' }, 'اضغط على اللون لكل طالب يرفع يده'));
+          LIGHTS.forEach(function (L) { if (n[L.k]) bar.appendChild(h('i', { class: L.k, style: { flex: n[L.k] } }, ar(Math.round(n[L.k] / t * 100)) + (MK.lang === 'en' ? '%' : '٪'))); });
+          if (!t) bar.appendChild(h('span', { class: 'hint' }, T('اضغط على اللون لكل طالب يرفع يده')));
         }
         if (c.useTraffic) {
           LIGHTS.forEach(function (L) {
-            var num = h('b', null, '٠');
+            var num = h('b', null, ar(0));
             var up = function () { n[L.k]++; num.textContent = ar(n[L.k]); drawBar(); MK.sound.click(); };
             var dn = h('button', { type: 'button', class: 'ex-minus', 'aria-label': 'أنقص', onclick: function (e) { e.stopPropagation(); if (n[L.k]) { n[L.k]--; num.textContent = ar(n[L.k]); drawBar(); } } }, '−');
-            cols.appendChild(h('button', { type: 'button', class: 'ex-col ' + L.k, onclick: up }, h('i'), h('span', { class: 'nm' }, L.name), h('span', { class: 'say' }, L.say), num, dn));
+            cols.appendChild(h('button', { type: 'button', class: 'ex-col ' + L.k, onclick: up }, h('i'), h('span', { class: 'nm' }, T(L.name)), h('span', { class: 'say' }, T(L.say)), num, dn));
           });
           body.appendChild(cols); body.appendChild(bar); drawBar();
         }
         body.appendChild(h('div', { class: 'ex-notebox' }, note));
-        ctx.foot.appendChild(btn('رجوع', 'back', ticket, 'ghost'));
-        ctx.foot.appendChild(btn('احفظ النتيجة', 'save', function () {
+        ctx.foot.appendChild(btn(T('رجوع'), 'back', ticket, 'ghost'));
+        ctx.foot.appendChild(btn(T('احفظ النتيجة'), 'save', function () {
           var rec = { d: Date.now(), cls: ctx.cls ? ctx.cls.id : '', clsName: ctx.cls ? ctx.cls.name : '', g: n.g, y: n.y, r: n.r, note: note.value.trim() };
           act.exitLog = (act.exitLog || []).concat([rec]).slice(-40);
           ctx.saveAct().then(function () { done(rec, true); }, function (e) {
@@ -196,18 +197,18 @@
     body.appendChild(h('h2', { class: 'ex-title' }, '🎫 ' + T('تذكرة الخروج')));
     ps.forEach(function (p) {
       if (p.k === '321') P321.forEach(function (x) {
-        var box = h('div', { class: 'ex-fq' }, h('b', null, ar(x[0]) + ' ' + x[1]));
-        for (var i = 0; i < x[0]; i++) { var inp = h('input', { type: 'text' }); box.appendChild(inp); (function (inp, lab) { get.push(function () { return inp.value.trim() ? lab + ': ' + inp.value.trim() : ''; }); })(inp, x[1]); }
+        var box = h('div', { class: 'ex-fq' }, h('b', null, ar(x[0]) + ' ' + T(x[1])));
+        for (var i = 0; i < x[0]; i++) { var inp = h('input', { type: 'text' }); box.appendChild(inp); (function (inp, lab) { get.push(function () { return inp.value.trim() ? lab + ': ' + inp.value.trim() : ''; }); })(inp, T(x[1])); }
         form.appendChild(box);
       });
       else if (p.k === 'traffic') {
         var row = h('div', { class: 'ex-lights pick' });
         LIGHTS.forEach(function (L) {
-          var b = h('button', { type: 'button', class: 'ex-li ' + L.k }, h('i'), h('span', null, L.say));
+          var b = h('button', { type: 'button', class: 'ex-li ' + L.k }, h('i'), h('span', null, T(L.say)));
           b.onclick = function () { light.v = L.k; Array.prototype.forEach.call(row.children, function (x) { x.classList.toggle('on', x === b); }); };
           row.appendChild(b);
         });
-        form.appendChild(h('div', { class: 'ex-fq' }, h('b', null, 'كيف فهمك للدرس؟'), row));
+        form.appendChild(h('div', { class: 'ex-fq' }, h('b', null, T('كيف فهمك للدرس؟')), row));
       } else {
         var ta = h('textarea', { rows: p.k === 'complete' ? 1 : 3 });
         form.appendChild(h('div', { class: 'ex-fq' }, h('b', null, MK.rich(p.t)), ta));
@@ -215,12 +216,12 @@
       }
     });
     body.appendChild(form);
-    ctx.foot.appendChild(btn('سلّم التذكرة', 'check', function () {
+    ctx.foot.appendChild(btn(T('سلّم التذكرة'), 'check', function () {
       var lines = get.map(function (f) { return f(); }).filter(Boolean);
-      if (!lines.length && !light.v) { MK.toast('اكتب إجابتك أولًا'); return; }
-      if (ps.some(function (p) { return p.k === 'traffic'; }) && !light.v) { MK.toast('اختر لون فهمك للدرس'); return; }
+      if (!lines.length && !light.v) { MK.toast(T('اكتب إجابتك أولًا')); return; }
+      if (ps.some(function (p) { return p.k === 'traffic'; }) && !light.v) { MK.toast(T('اختر لون فهمك للدرس')); return; }
       var L = LIGHTS.filter(function (x) { return x.k === light.v; })[0];
-      if (L) lines.push('الفهم: ' + L.name + ' (' + L.say + ')');
+      if (L) lines.push('الفهم: ' + T(L.name) + ' (' + T(L.say) + ')');
       if (MK.onFinish) try { MK.onFinish({ pct: 1, scored: false, comments: lines.join('\n') }); } catch (e) { }
       MK.clear(ctx.foot); MK.clear(body);
       body.appendChild(h('div', { class: 'end' }, h('h2', { class: 'end-h' }, T('شكرًا! سُلّمت تذكرتك')), h('div', { style: { marginTop: '10px' } }, btn(T('خروج'), null, function () { ctx.exit(); }))));
@@ -500,5 +501,5 @@
   // التحويل والاستيراد بصيغة «الاختبار»
   var P = MK.convP; P.tug = P.ladder = P.quiz; Object.assign(MK.convNeedsB, { tug: 1, ladder: 1 });
   if (MK.addImport && MK.importParsers.quiz) ['tug', 'ladder'].forEach(function (id) { MK.addImport(id, 'questions', 'الصيغة نفسها في قالب «الاختبار»: السؤال، ثم الخيارات، وضع * بعد الإجابة الصحيحة.', MK.importParsers.quiz, function (it) { return it.q + ' ← ' + it.options[it.correct]; }); });
-  Object.assign(MK.EN, { 'تذكرة الخروج': 'Exit Ticket', 'شدّ الحبل': 'Tug of War', 'السلّم والثعبان': 'Snakes & Ladders', 'ارمِ النرد': 'Roll the die', 'من أجاب أولًا؟': 'Who answered first?', 'لم يُجب أحد': 'No answer', 'لم يُجب': 'No answer' });
+  Object.assign(MK.EN, { 'فهمت وأستطيع أن أشرح لغيري': 'I understand and can explain it to others', 'فهمت أغلبه وعندي سؤال': 'I understand most of it and have a question', 'أحتاج إعادة شرح': 'I need it explained again', 'أخضر': 'Green', 'أصفر': 'Yellow', 'أحمر': 'Red', 'أشياء تعلمتها اليوم': 'things I learned today', 'شيئان أثارا اهتمامي': 'things that interested me', 'سؤال ما زال عندي': 'question I still have', 'بلا عدّ للألوان': 'No color count', 'آخر تذكرة: ': 'Last ticket: ', 'اطبع التذاكر': 'Print tickets', 'عُدّ الألوان': 'Count the colors', 'التالي': 'Next', 'اضغط على اللون لكل طالب يرفع يده': 'Tap a color for each student who raises a hand', 'ملاحظة للحصة القادمة (اختياري): ما الذي يحتاج مراجعة؟': 'Note for next lesson (optional): what needs review?', 'رجوع': 'Back', 'احفظ النتيجة': 'Save result', 'كيف فهمك للدرس؟': 'How well did you understand the lesson?', 'سلّم التذكرة': 'Hand in the ticket', 'اكتب إجابتك أولًا': 'Write your answer first', 'اختر لون فهمك للدرس': 'Choose your understanding color', 'الفهم: ': 'Understanding: ', 'الاسم: ': 'Name: ', 'الشعبة: ': 'Class: ', 'التاريخ: ': 'Date: ', 'ظلّل لون فهمك للدرس:': 'Shade your understanding color:', 'سلّموا تذاكركم': 'Hand in your tickets', 'كم طالبًا في كل لون؟': 'How many students per color?', 'ملاحظة للحصة القادمة': 'Note for next lesson', 'حُفظت نتيجة التذكرة': 'Ticket result saved', 'نتيجة التذكرة': 'Ticket result', 'شكرًا! سُلّمت تذكرتك': 'Thanks! Your ticket was handed in', 'الفريق الأول': 'Team 1', 'الفريق الثاني': 'Team 2', 'اختر أولًا الفريق الذي أجاب': 'First choose the team that answered', 'إجابة ': 'Answer ', 'الدور: ': 'Turn: ', 'دورك': 'Your turn', 'سلّم! أجب لتصعد': 'A ladder! Answer to climb', 'ثعبان! أجب لتنجو': 'A snake! Answer to escape', 'إيقاف': 'Pause', 'متابعة': 'Resume', 'تذكرة الخروج': 'Exit Ticket', 'شدّ الحبل': 'Tug of War', 'السلّم والثعبان': 'Snakes & Ladders', 'ارمِ النرد': 'Roll the die', 'من أجاب أولًا؟': 'Who answered first?', 'لم يُجب أحد': 'No answer', 'لم يُجب': 'No answer' });
 })();

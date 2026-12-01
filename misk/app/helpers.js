@@ -411,6 +411,12 @@
         box.classList.add('th-dark2');
         box.appendChild(h('div', { class: 'th-q' }, MK.plain(fq.q).slice(0, 40)));
         box.appendChild(h('div', { class: 'th-fr' }, fq.options.slice(0, 3).map(function (o, i) { return h('span', { class: 'f' + i }, MK.plain(o).slice(0, 10)); }))); break;
+      case 'cmap': var cb = (c.branches || []).slice(0, 4);
+        box.appendChild(h('div', { class: 'th-cm' }, h('b', null, MK.plain((c.root && c.root.t) || '').slice(0, 14)),
+          h('div', null, cb.map(function (b) { return h('i', { class: b.hide ? 'hole' : '' }, b.hide ? '' : MK.plain(b.t || '').slice(0, 8)); })))); break;
+      case 'ctable': var cn = c.n === 3 ? 3 : 2;
+        box.appendChild(h('div', { class: 'th-ct n' + cn }, h('i'), (c.cols || []).slice(0, cn).map(function (x) { return h('b', null, MK.plain(x || '').slice(0, 8)); }),
+          (c.rows || []).slice(0, 3).reduce(function (acc, r) { return acc.concat([h('em', null, MK.plain(r.h || '').slice(0, 8))], (r.cells || []).slice(0, cn).map(function (x) { return h('i', { class: x.hide ? 'hole' : '' }); })); }, []))); break;
       case 'venn': var vs = c.sets || [], vc = (c.cards || []).filter(function (x) { return x.t; });
         box.appendChild(h('div', { class: 'th-vn' + (c.n === 3 ? ' t3' : '') }, [0, 1, 2].slice(0, c.n === 3 ? 3 : 2).map(function (i) { return h('i', { class: 'k' + i }, h('b', null, MK.plain(vs[i] || '').slice(0, 10))); }),
           vc.filter(function (x) { return x.z && x.z.length > 1; }).slice(0, 1).map(function (x) { return h('span', null, MK.plain(x.t).slice(0, 14)); }))); break;

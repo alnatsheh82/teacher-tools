@@ -56,7 +56,7 @@
   }
 
   var venn = {
-    id: 'venn', name: 'مخطط فن', icon: 'venn', teamsOk: false, timerOk: true,
+    id: 'venn', name: 'مخطط فن', icon: 'venn', teamsOk: true, timerOk: true,
     timeChoices: [60, 90, 120, 180, 300], timeLabel: 'وقت المحاولة',
     desc: 'دائرتان أو ثلاث متداخلة للمقارنة: يضع الطالب كل بطاقة في دائرتها أو في منطقة التداخل، ثم يتحقق.',
     blank: function () { return { n: 2, sets: ['', '', ''], cards: [{ t: '', img: '', z: '' }, { t: '', img: '', z: '' }, { t: '', img: '', z: '' }, { t: '', img: '', z: '' }] }; },
@@ -97,7 +97,7 @@
       if (c.cards.length < MAX[c.n]) box.appendChild(h('button', { type: 'button', class: 'btn ghost', onclick: function () { c.cards.push({ t: '', img: '', z: '' }); rerender(); } }, MK.icon('plus'), 'أضف بطاقة'));
       return box;
     },
-    options: function () { return [h('div', { class: 'hint' }, 'يتحقق الطالب بعد توزيع البطاقات كلها: تبقى الصحيحة وترجع الخاطئة ليكمل هو أو طالب جديد.')]; },
+    options: function () { return [h('div', { class: 'hint' }, 'يتحقق الطالب بعد توزيع البطاقات كلها: تبقى الصحيحة وترجع الخاطئة. فرديًا يكمل هو أو طالب جديد، وجماعيًا تتناوب الفرق.')]; },
     validate: function (c) {
       if (c.n !== 2 && c.n !== 3) return 'اختر عدد الدوائر.';
       for (var i = 0; i < c.n; i++) if (!String(c.sets[i] || '').trim()) return 'الدائرة ' + ar(i + 1) + ' بلا اسم.';
@@ -113,7 +113,9 @@
     },
     play: function (ctx) {
       var c = ctx.act.content, n = c.n === 3 ? 3 : 2, G = GEO[n], sec = +ctx.act.settings.timer || 0;
-      var solo = !!window.MISK_PLAYER;
+      // النشاط الإنجليزي: الدائرة الأولى على اليسار
+      if (MK.lang === 'en') G = { W: G.W, H: G.H, c: G.c.map(function (g) { return { x: G.W - g.x, y: g.y, r: g.r }; }), lab: G.lab.map(function (p) { return { x: 100 - p.x, y: p.y }; }) };
+      var solo = !!window.MISK_PLAYER, teams = ctx.teamCount && ctx.teamCount() > 1;
       var cards = MK.shuffle(liveCards(c).map(function (x) { return { t: x.t, img: x.img, z: x.z, at: null, locked: false }; }));
       var total = cards.length, firstOk = 0, sel = null, busy = false, t0 = 0, tm = null, anon = 0, tries = {}, lastXY = null;
       var body = MK.clear(ctx.body); MK.clear(ctx.foot); ctx.setProgress(0);
@@ -217,6 +219,7 @@
         tm = sec ? MK.startTimer(ctx, sec, function () { MK.toast(T('انتهى الوقت')); check(true); }) : null;
         if (tm && tm.el) tmBox.appendChild(tm.el);
         MK.clear(ctx.foot);
+        if (teams) ctx.foot.appendChild(h('span', { class: 'sg-turn' }, MK.icon('users'), T('دور ') + ctx.teamName()));
         ctx.foot.appendChild(h('button', { type: 'button', class: 'btn big', onclick: function () { check(false); } }, MK.icon('check'), T('تحقّق')));
         drawInfo();
       }
@@ -225,7 +228,7 @@
         if (!timeUp && left()) { MK.toast(T('وزّع كل البطاقات أولًا')); pool.classList.remove('shake'); void pool.offsetWidth; pool.classList.add('shake'); MK.sound.wrong(); return; }
         busy = true; if (tm) tm.stop();
         if (sel) { sel.el.classList.remove('sel'); sel = null; } hot('');
-        var k = who(); tries[k] = (tries[k] || 0) + 1; var first = tries[k] === 1;
+        var k = teams ? 't' + Math.random() : who(); tries[k] = (tries[k] || 0) + 1; var first = tries[k] === 1;
         var open = cards.filter(function (x) { return !x.locked; });
         var good = open.filter(function (x) { return x.at && x.at.z === x.z; }), bad = open.filter(function (x) { return !(x.at && x.at.z === x.z); });
         good.forEach(function (x) { x.locked = true; x.el.classList.add('ok', 'locked'); });
@@ -241,6 +244,11 @@
         setTimeout(function () {
           bad.forEach(function (x) { if (x.at) unplace(x); });
           MK.clear(ctx.foot);
+          if (teams) {
+            ctx.nextTurn(); MK.toast(T('الدور الآن: ') + ctx.teamName());
+            ctx.foot.appendChild(h('button', { type: 'button', class: 'btn big', onclick: attempt }, MK.icon('play'), T('دور ') + ctx.teamName()));
+            return;
+          }
           var nm = whoName();
           if (solo) { ctx.foot.appendChild(h('button', { type: 'button', class: 'btn big', onclick: attempt }, MK.icon('redo'), T('أكمل'))); return; }
           ctx.foot.appendChild(h('button', { type: 'button', class: 'btn big soft', onclick: attempt }, MK.icon('redo'), nm ? T('يكمل ') + nm : T('يكمل الطالب نفسه')));
