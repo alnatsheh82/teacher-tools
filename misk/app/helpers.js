@@ -411,6 +411,9 @@
         box.classList.add('th-dark2');
         box.appendChild(h('div', { class: 'th-q' }, MK.plain(fq.q).slice(0, 40)));
         box.appendChild(h('div', { class: 'th-fr' }, fq.options.slice(0, 3).map(function (o, i) { return h('span', { class: 'f' + i }, MK.plain(o).slice(0, 10)); }))); break;
+      case 'venn': var vs = c.sets || [], vc = (c.cards || []).filter(function (x) { return x.t; });
+        box.appendChild(h('div', { class: 'th-vn' + (c.n === 3 ? ' t3' : '') }, [0, 1, 2].slice(0, c.n === 3 ? 3 : 2).map(function (i) { return h('i', { class: 'k' + i }, h('b', null, MK.plain(vs[i] || '').slice(0, 10))); }),
+          vc.filter(function (x) { return x.z && x.z.length > 1; }).slice(0, 1).map(function (x) { return h('span', null, MK.plain(x.t).slice(0, 14)); }))); break;
       case 'speedsort': var sg = c.groups || [];
         box.appendChild(h('div', { class: 'th-ss' }, h('span', { class: 'cd' }, MK.plain(((sg[0] || {}).items || [''])[0])), h('div', { class: 'bins' }, sg.slice(0, 3).map(function (g, i) { return h('b', { class: 'g' + i }, MK.plain(g.name).slice(0, 14)); })))); break;
       case 'wordsearch':

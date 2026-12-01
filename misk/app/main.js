@@ -1,7 +1,7 @@
 /* مِسك الختام — الشاشات: القائمة الجانبية، أنشطتي، اختيار القالب، المحرّر، العرض، الإعدادات */
 (function () {
   var MK = window.MK, h = MK.h, ar = MK.toArabicDigits;
-  var VERSION = '3.3.5';
+  var VERSION = '3.4.0';
   var RIGHTS = '© 2026 مِسك الختام — فكرة وتصميم: أ. محمد سعيد النتشة، مدرسة قطر التقنية الثانوية للبنين. جميع الحقوق محفوظة.';
   var GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'].map(function (g) { return 'الصف ' + g; });
   var TERMS = ['الأول', 'الثاني'];
@@ -71,7 +71,7 @@
     m.appendChild(draftLine());
     var upSlot = h('div'); m.appendChild(upSlot); MK.updater.auto(upSlot);
     var bkSlot = h('div'); m.appendChild(bkSlot);
-    var quick = [['new', 'plus', 'نشاط جديد', 'ثلاثون قالبًا'], ['ww', 'upload', 'من Wordwall', 'الصق نص نشاطك فيُنشأ هنا'], ['acts', 'folder', 'أنشطتي', 'كل أنشطتك مرتبة بالدروس'], ['profile', 'users', 'ملفي وشُعَبي', 'بياناتك والطلاب'], ['samples', 'copy', 'أمثلة جاهزة', 'جرّب قبل أن تصنع']];
+    var quick = [['new', 'plus', 'نشاط جديد', 'واحد وثلاثون قالبًا'], ['ww', 'upload', 'من Wordwall', 'الصق نص نشاطك فيُنشأ هنا'], ['acts', 'folder', 'أنشطتي', 'كل أنشطتك مرتبة بالدروس'], ['profile', 'users', 'ملفي وشُعَبي', 'بياناتك والطلاب'], ['samples', 'copy', 'أمثلة جاهزة', 'جرّب قبل أن تصنع']];
     m.appendChild(h('div', { class: 'quick' }, quick.map(function (q) {
       return h('button', { type: 'button', class: 'quick-btn', onclick: function () { if (q[0] === 'ww') MK.openWordwall(function (act) { openEditor(act, true); editorDirty = true; }); else go(q[0]); } }, h('span', { class: 'ico' }, MK.icon(q[1])), h('strong', null, q[2]), h('span', null, q[3]));
     })));
@@ -329,7 +329,7 @@
       ['ختام الحصة', ['exit'], 'تقويم سريع في آخر دقائق الحصة: يعرف به المعلم من فهم الدرس ومن يحتاج مراجعة.'],
       ['أنشطة حصص المراجعة', ['board', 'show', 'tug', 'ladder'], 'مسابقات بين الفرق لمراجعة الدرس أو الوحدة أو الفصل.'],
       ['أسئلة واختبارات', ['quiz', 'tf', 'find']],
-      ['مطابقة وترتيب وتصنيف', ['match', 'memory', 'unjumble', 'order', 'group', 'diagram']],
+      ['مطابقة وترتيب وتصنيف', ['match', 'memory', 'unjumble', 'order', 'group', 'venn', 'diagram']],
       ['نصوص وكلمات', ['erase', 'cloze', 'crossword', 'wordsearch']],
       ['عرض ونقاش واختيار', ['wheel', 'boxes', 'flash', 'tiles', 'randcards', 'talk']],
       ['ألعاب حركية', ['whack', 'balloon', 'maze', 'plane', 'fruit', 'speedsort']]
@@ -460,7 +460,10 @@
 
     var opts = h('div');
     (tpl.options ? tpl.options(act.content) : []).forEach(function (o) { opts.appendChild(o); });
-    if (tpl.timerOk) {
+    if (tpl.timerOk && tpl.timeChoices) {
+      opts.appendChild(h('div', { class: 'field' }, h('label', null, tpl.timeLabel || 'المؤقت'),
+        MK.choice([0].concat(tpl.timeChoices).map(function (s) { return { value: s, label: s ? MK.secLabel(s) : 'بلا' }; }), +act.settings.timer || 0, function (v) { act.settings.timer = v; editorDirty = true; }, { label: 'المؤقت' })));
+    } else if (tpl.timerOk) {
       opts.appendChild(h('div', { class: 'field' }, h('label', null, 'المؤقت لكل سؤال (بالثواني)'),
         MK.choice([0, 10, 15, 20, 30, 45, 60, 90].map(function (s) { return { value: s, label: s ? String(s) : 'بلا' }; }), +act.settings.timer || 0, function (v) { act.settings.timer = v; editorDirty = true; }, { label: 'المؤقت' })));
     }
@@ -662,9 +665,10 @@
       h('button', { type: 'button', class: 'rw ok', title: 'أحسنت', 'aria-label': 'أحسنت', onclick: function () { reward('ok'); } }, '✓'),
       h('button', { type: 'button', class: 'rw star', title: 'تعزيز', 'aria-label': 'تعزيز', onclick: function () { reward('star'); } }, '⭐'),
       h('button', { type: 'button', class: 'rw try', title: 'حاول مرة أخرى', 'aria-label': 'حاول مرة أخرى', onclick: function () { reward('try'); } }, '↺'));
+    function setCurrent(stu) { current = stu; whoEl.textContent = MK.t('يجيب: ') + stu.name; whoEl.classList.remove('hidden'); rewardBox.classList.remove('hidden'); }
     var miniWheel = (!teams && o.cls && o.pool.length) ? MK.miniWheel(function () {
       MK.paused = true; miniWheel.classList.add('away');
-      MK.nameWheel(stage, o, function (stu) { current = stu; whoEl.textContent = MK.t('يجيب: ') + stu.name; whoEl.classList.remove('hidden'); rewardBox.classList.remove('hidden'); },
+      MK.nameWheel(stage, o, setCurrent,
         { auto: true, onClose: function () { MK.paused = false; miniWheel.classList.remove('away'); } });
     }) : null;
     var prog = h('i', { style: { width: '0%' } });
@@ -736,7 +740,24 @@
         if (opt.raw) ctx.addRaw(Math.round(opt.raw * f), ptxt || MK.t('أحسنت!')); else ctx.addPoints(10 * f, ptxt);
         return 10 * f;
       },
+      // عدة إجابات صحيحة من أول مرة دفعة واحدة (مخطط فن): السرعة بمتوسط الثواني لكل بطاقة
+      rightMany: function (k, opt) {
+        opt = opt || {}; if (!(k > 0)) return 0;
+        var el = (opt.elapsed != null ? opt.elapsed : (performance.now() - qT0) / 1000) / k;
+        var sp = el <= 5 ? 1 : el >= 20 ? 0 : 1 - (el - 5) / 15, f = 2 / 3 + sp / 3;
+        var ps = pstat(); ps.r1 += k; ps.earned += 10 * f * k; ps.n += k;
+        ctx.addPoints(10 * f * k, sp >= 0.75 ? MK.t('ممتاز وسريع! ⚡') : null);
+        return 10 * f * k;
+      },
       wrong: function (n) { var ps = pstat(); n = n == null ? 1 : n; ps.w += n; ps.n += n; },
+      // الطالب الذي يجيب الآن، واختيار طالب جديد بعجلة الأسماء
+      student: function () { return !teams && current ? { id: current.id, name: current.name } : null; },
+      pickStudent: function (cb) {
+        if (teams || !o.cls || !o.pool.length) { cb(null); return; }
+        var got = null; MK.paused = true; if (miniWheel) miniWheel.classList.add('away');
+        MK.nameWheel(stage, o, function (stu) { got = stu; setCurrent(stu); },
+          { auto: true, onClose: function () { MK.paused = false; if (miniWheel) miniWheel.classList.remove('away'); cb(got); } });
+      },
       teamCount: function () { return teams ? players.length : 1; },
       // للقوالب التي يحدد فيها المعلم الفريق الذي أجاب (شدّ الحبل، السلّم والثعبان)
       setTurn: function (i) { if (teams && i >= 0 && i < players.length && i !== turn) { turn = i; drawScores(); } },

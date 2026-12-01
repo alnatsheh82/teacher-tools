@@ -30,6 +30,15 @@ window.MK = MK;
   MK.h = h;
   MK.clear = function (el) { while (el.firstChild) el.removeChild(el.firstChild); return el; };
   MK.uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); };
+  // مدة بالعربية: «٩٠ ثانية» / «دقيقة» / «دقيقة ونصف» / «دقيقتان» / «٣ دقائق»
+  MK.secLabel = function (v) {
+    var ar = MK.toArabicDigits;
+    if (v < 60 || v % 30) return ar(v) + ' ثانية';
+    var m = v / 60;
+    if (m === 1) return 'دقيقة'; if (m === 1.5) return 'دقيقة ونصف'; if (m === 2) return 'دقيقتان';
+    if (m % 1) return ar(Math.floor(m)) + ' دقائق ونصف';
+    return ar(m) + (m <= 10 ? ' دقائق' : ' دقيقة');
+  };
   MK.shuffle = function (arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -84,7 +93,8 @@ window.MK = MK;
     shuffle: '<path d="M4 7h3c5 0 5 10 10 10h3"/><path d="M4 17h3c2 0 3-1.5 4-3"/><path d="M14 9c1-1.3 2-2 3-2h3"/><path d="M18 5l2 2-2 2M18 15l2 2-2 2"/>',
     tv: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-2 5 4"/>',
-    cards: '<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>'
+    cards: '<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',
+    venn: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'
   };
   MK.icon = function (name) {
     var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

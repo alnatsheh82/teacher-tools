@@ -327,8 +327,8 @@
             cls && np >= 2 ? h('div', { class: 'start-sub' }, 'يُوزَّع ' + ar(np) + ' طالبًا بالتساوي، ومن كل مستوى في كل فريق بقدر الإمكان.') : null);
         }
         if (tpl.timerOk) {
-          var tv = [15, 30, 45, 60, 90]; if (st.timer && tv.indexOf(st.timer) < 0) { tv.push(st.timer); tv.sort(function (a, b) { return a - b; }); }
-          body.appendChild(row('الوقت لكل سؤال', MK.choice(tv.map(function (v) { return { value: v, label: ar(v) + ' ثانية' }; }).concat([{ value: 0, label: 'بلا وقت' }]), st.timer, function (v) { st.timer = v; }, { label: 'الوقت لكل سؤال' })));
+          var tv = (tpl.timeChoices || [15, 30, 45, 60, 90]).slice(), tl = tpl.timeLabel || 'الوقت لكل سؤال'; if (st.timer && tv.indexOf(st.timer) < 0) { tv.push(st.timer); tv.sort(function (a, b) { return a - b; }); }
+          body.appendChild(row(tl, MK.choice(tv.map(function (v) { return { value: v, label: tpl.timeChoices ? MK.secLabel(v) : ar(v) + ' ثانية' }; }).concat([{ value: 0, label: 'بلا وقت' }]), st.timer, function (v) { st.timer = v; }, { label: tl })));
         }
         body.appendChild(row('طريقة اللعب', MK.choice(modeOpts, st.mode, function (v) { st.mode = v; st.teams = null; draw(); }, { label: 'طريقة اللعب' }), sub));
         if (st.mode === 'teams') drawTeams();

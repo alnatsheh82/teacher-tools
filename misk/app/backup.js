@@ -51,6 +51,7 @@
     if (a.template === 'diagram') c.labels = (Array.isArray(raw.labels) ? raw.labels : []).filter(isObj).map(function (l) { return { text: String(l.text || ''), x: l.x == null ? null : +l.x, y: l.y == null ? null : +l.y }; });
     if (a.template === 'rounds') c.ids = (Array.isArray(raw.ids) ? raw.ids : []).filter(function (s) { return typeof s === 'string'; });
     if (typeof c.image === 'string' && c.image && !/^data:image\//.test(c.image)) c.image = '';
+    if (a.template === 'venn') { c.n = c.n === 3 ? 3 : 2; c.cards.forEach(function (cd) { if (cd.img && !/^data:image\//.test(cd.img)) cd.img = ''; }); }
     x.content = c;
     // تحقق نهائي بقواعد القالب نفسه (الجولات تُتحقق عند العرض)
     if (a.template !== 'rounds') {
@@ -234,7 +235,7 @@
         var body = h('div', { class: 'stage-body' }), foot = h('div');
         box.appendChild(body); box.appendChild(foot);
         var ended = false;
-        var ctx = { act: san.act || act, body: body, foot: foot, setProgress: function () { }, addPoints: function () { }, addRaw: function () { }, mark: function () { }, right: function () { return 0; }, wrong: function () { }, nextTurn: function () { }, mascot: function () { }, end: function () { ended = true; }, teamCount: function () { return 1; }, teamName: function () { return ''; }, setTurn: function () { }, turn: function () { return 0; }, teamNameAt: function () { return ''; }, cls: null, saveAct: function () { return Promise.reject({ name: 'Sample' }); }, exit: function () { ended = true; } };
+        var ctx = { act: san.act || act, body: body, foot: foot, setProgress: function () { }, addPoints: function () { }, addRaw: function () { }, mark: function () { }, right: function () { return 0; }, rightMany: function () { return 0; }, student: function () { return null; }, pickStudent: function (cb) { cb(null); }, wrong: function () { }, nextTurn: function () { }, mascot: function () { }, end: function () { ended = true; }, teamCount: function () { return 1; }, teamName: function () { return ''; }, setTurn: function () { }, turn: function () { return 0; }, teamNameAt: function () { return ''; }, cls: null, saveAct: function () { return Promise.reject({ name: 'Sample' }); }, exit: function () { ended = true; } };
         var errs = [], onErr = function (ev) { errs.push(ev.message || 'خطأ'); };
         window.addEventListener('error', onErr);
         var clean = tpl.play(ctx);
