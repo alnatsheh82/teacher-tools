@@ -33,33 +33,11 @@
   }
   function liveCards(c) { return (c.cards || []).filter(function (x) { return String(x.t || '').trim() || x.img; }); }
 
-  // صورة البطاقة: تُصغَّر لتبقى ملفات الأنشطة صغيرة
-  function pickImage(done) {
-    var fi = h('input', { type: 'file', accept: 'image/*', class: 'hidden' });
-    fi.onchange = function () {
-      var f = fi.files[0]; if (!f) return;
-      var rd = new FileReader();
-      rd.onload = function () {
-        var im = new Image();
-        im.onload = function () {
-          var k = Math.min(1, 480 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-          cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
-          var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
-          done(cv.toDataURL('image/jpeg', 0.82));
-        };
-        im.onerror = function () { MK.toast('تعذّرت قراءة الصورة'); };
-        im.src = rd.result;
-      };
-      rd.readAsDataURL(f);
-    };
-    document.body.appendChild(fi); fi.click(); setTimeout(function () { fi.remove(); }, 60000);
-  }
-
   var venn = {
     id: 'venn', name: 'مخطط فن', icon: 'venn', teamsOk: true, timerOk: true,
     timeChoices: [60, 90, 120, 180, 300], timeLabel: 'وقت المحاولة',
     desc: 'دائرتان أو ثلاث متداخلة للمقارنة: يضع الطالب كل بطاقة في دائرتها أو في منطقة التداخل، ثم يتحقق.',
-    blank: function () { return { n: 2, sets: ['', '', ''], cards: [{ t: '', img: '', z: '' }, { t: '', img: '', z: '' }, { t: '', img: '', z: '' }, { t: '', img: '', z: '' }] }; },
+    blank: function () { return { n: 2, sets: ['', '', ''], cards: [{ t: '', img: '', z: '0' }, { t: '', img: '', z: '01' }, { t: '', img: '', z: '1' }] }; },
     edit: function (c, rerender) {
       var box = h('div', { class: 'vn-edit' });
       if (!Array.isArray(c.sets)) c.sets = ['', '', ''];
@@ -76,25 +54,36 @@
         names.appendChild(field('اسم الدائرة ' + ar(i + 1), ni));
       }
       box.appendChild(names);
-      box.appendChild(h('div', { class: 'ws-banner' }, MK.icon('info'), h('span', null, 'اكتب كل عبارة واختر مكانها الصحيح. لا يظهر مكانها على البطاقة أثناء اللعب، وكل البطاقات بلون واحد. الحد الأعلى ' + ar(MAX[c.n]) + ' بطاقة.')));
-      var list = h('div', { class: 'vn-cards' });
-      c.cards.forEach(function (cd, k) {
-        var imgBox = h('div', { class: 'vn-img' });
-        function drawImg() {
-          MK.clear(imgBox);
-          if (cd.img) imgBox.appendChild(h('div', { class: 'bd-thumb' }, h('img', { src: cd.img, alt: '' }),
-            h('button', { type: 'button', class: 'mini-x', title: 'احذف الصورة', 'aria-label': 'احذف الصورة', onclick: function () { cd.img = ''; drawImg(); } }, MK.icon('trash'))));
-          else imgBox.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { pickImage(function (u) { cd.img = u; drawImg(); }); } }, MK.icon('image'), 'صورة'));
-        }
-        drawImg();
-        list.appendChild(h('div', { class: 'item-box vn-item' },
-          itemHead(k + 1, c.cards.length > 1 ? function () { c.cards.splice(k, 1); rerender(); } : null, 'بطاقة'),
-          h('div', { class: 'vn-row' }, bindInput(h('input', { type: 'text', placeholder: 'العبارة', 'aria-label': 'عبارة البطاقة ' + (k + 1) }), cd, 't'), imgBox),
-          h('div', { class: 'vn-zone' }, h('span', { class: 'hint' }, 'مكانها:'),
-            MK.choice(zones(c.n).map(function (z) { return { value: z, label: zoneLabel(c, z) }; }), cd.z || null, function (v) { cd.z = v; }, { label: 'مكان البطاقة', cls: 'vn-zch' }))));
+      // مناطق المخطط: يكتب المعلم البطاقة في منطقتها مباشرة (بترتيب يشبه المخطط)
+      box.appendChild(h('div', { class: 'ws-banner' }, MK.icon('info'), h('span', null, 'اكتب كل بطاقة في منطقتها. لا يظهر مكانها على البطاقة أثناء اللعب، وكل البطاقات بلون واحد. الحد الأعلى ' + ar(MAX[c.n]) + ' بطاقة.')));
+      // صفحة التعديل من اليمين: الدائرة الأولى يمينًا كما في المخطط
+      var LAY = c.n === 3 ? ['0', '01', '1', '02', '012', '12', '', '2', ''] : ['0', '01', '1'];
+      var live = c.cards.filter(function (x) { return String(x.t || '').trim() || x.img; }).length;
+      var zg = h('div', { class: 'vn-ed-zones n' + c.n });
+      function touch() { box.dispatchEvent(new Event('input', { bubbles: true })); }
+      LAY.forEach(function (z) {
+        if (!z) { zg.appendChild(h('span')); return; }
+        var col = h('div', { class: 'vn-ed-zone z' + z.length + ' k' + z });
+        col.appendChild(h('div', { class: 'vn-ed-zh' }, z.split('').map(function (k) { return h('i', { class: 'k' + k }); }), h('span', null, zoneLabel(c, z) + (z.length === 1 && c.n > 1 ? ' فقط' : ''))));
+        c.cards.forEach(function (cd, k) {
+          if (cd.z !== z) return;
+          col.appendChild(MK.edNode ? MK.edNode(cd, 'vn-card-ed', 'بطاقة في ' + zoneLabel(c, z), box, function () { c.cards.splice(k, 1); rerender(); touch(); })
+            : bindInput(h('input', { type: 'text' }), cd, 't'));
+        });
+        if (live < MAX[c.n]) col.appendChild(h('button', { type: 'button', class: 'cm-ed-add', onclick: function () { c.cards.push({ t: '', img: '', z: z }); rerender(); touch(); setTimeout(function () { var t = document.querySelectorAll('.vn-ed-zone.k' + z + ' textarea'); if (t.length) t[t.length - 1].focus(); }, 30); } }, MK.icon('plus'), 'بطاقة'));
+        zg.appendChild(col);
       });
-      box.appendChild(list);
-      if (c.cards.length < MAX[c.n]) box.appendChild(h('button', { type: 'button', class: 'btn ghost', onclick: function () { c.cards.push({ t: '', img: '', z: '' }); rerender(); } }, MK.icon('plus'), 'أضف بطاقة'));
+      box.appendChild(zg);
+      // بطاقات قديمة بلا مكان
+      var lost = c.cards.filter(function (x) { return !x.z && (String(x.t || '').trim() || x.img); });
+      if (lost.length) {
+        var lb = h('div', { class: 'item-box' }, h('h3', null, 'بطاقات بلا مكان'), h('div', { class: 'hint' }, 'اختر مكان كل بطاقة:'));
+        lost.forEach(function (cd) {
+          lb.appendChild(h('div', { class: 'vn-row' }, bindInput(h('input', { type: 'text' }), cd, 't'),
+            MK.choice(zones(c.n).map(function (z) { return { value: z, label: zoneLabel(c, z) }; }), null, function (v) { cd.z = v; rerender(); touch(); }, { label: 'مكان البطاقة' })));
+        });
+        box.appendChild(lb);
+      }
       return box;
     },
     options: function () { return [h('div', { class: 'hint' }, 'يتحقق الطالب بعد توزيع البطاقات كلها: تبقى الصحيحة وترجع الخاطئة. فرديًا يكمل هو أو طالب جديد، وجماعيًا تتناوب الفرق.')]; },

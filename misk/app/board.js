@@ -151,33 +151,51 @@
       var sugg = c.colType === 'lessons' ? (MK.lessonsFor ? MK.lessonsFor(MK._editAct && MK._editAct.grade, MK._editAct && MK._editAct.term) : []) : MK.domains();
       var dl = h('datalist', { id: 'bd-cols-dl' }, sugg.map(function (t) { return h('option', { value: t }); }));
       box.appendChild(dl);
-      var grid = h('div', { class: 'bd-cols' });
+      // اللوحة نفسها: رؤوس الأعمدة، وتحت كل عمود خانات القيم؛ الضغط على الخانة يفتح سؤالها
+      var rowsN = Math.max.apply(null, c.cols.map(function (col) { return col.cells.length; }));
+      function touch() { box.dispatchEvent(new Event('input', { bubbles: true })); }
+      function openCell(col, ci, ri) {
+        var cell = col.cells[ri], fresh = !cell;
+        if (fresh) { cell = { q: '', a: '' }; }
+        var q = autoGrow(h('textarea', { rows: 3, placeholder: 'السؤال', 'aria-label': 'السؤال' })); q.value = cell.q || '';
+        var a = autoGrow(h('textarea', { rows: 1, placeholder: 'الجواب', 'aria-label': 'الجواب' })); a.value = cell.a || '';
+        var img = cell.img || '', imgBox = h('div', { class: 'bd-img-ed' });
+        function drawImg() {
+          MK.clear(imgBox);
+          if (img) imgBox.appendChild(h('div', { class: 'bd-thumb' }, h('img', { src: img, alt: '' }),
+            h('button', { type: 'button', class: 'mini-x', title: 'احذف الصورة', 'aria-label': 'احذف الصورة', onclick: function () { img = ''; drawImg(); } }, MK.icon('trash'))));
+          else imgBox.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { pickImage(function (u) { img = u; drawImg(); }); } }, MK.icon('image'), 'صورة'));
+        }
+        drawImg();
+        var acts = [{ label: 'حفظ', onClick: function () {
+          cell.q = q.value; cell.a = a.value; if (img) cell.img = img; else delete cell.img;
+          if (fresh) col.cells.push(cell);
+          touch(); rerender();
+        } }, { label: 'إلغاء', cls: 'soft' }];
+        if (!fresh && col.cells.length > 1) acts.push({ label: 'احذف السؤال', cls: 'danger', onClick: function () { col.cells.splice(ri, 1); touch(); rerender(); } });
+        MK.modal((col.name || 'العمود ' + ar(ci + 1)) + ' — ' + ar(vals[ri]), h('div', { class: 'bd-ed-modal' },
+          h('div', { class: 'field' }, h('label', null, 'السؤال'), q), h('div', { class: 'field' }, h('label', null, 'الجواب'), a), imgBox), acts);
+        setTimeout(function () { q.focus(); }, 30);
+      }
+      var grid = h('div', { class: 'bd-ed-board', style: { gridTemplateColumns: 'repeat(' + c.cols.length + ', minmax(96px, 1fr))' } });
       c.cols.forEach(function (col, ci) {
-        var nm = h('input', { type: 'text', list: 'bd-cols-dl', value: col.name, placeholder: c.colType === 'lessons' ? 'اسم الدرس' : 'اسم المجال' });
-        nm.addEventListener('input', function () { col.name = nm.value; });
-        var cells = col.cells.map(function (cell, ri) {
-          var q = autoGrow(h('textarea', { rows: 2, placeholder: 'السؤال' })); q.value = cell.q; q.addEventListener('input', function () { cell.q = q.value; });
-          var a = autoGrow(h('textarea', { rows: 1, placeholder: 'الجواب' })); a.value = cell.a; a.addEventListener('input', function () { cell.a = a.value; });
-          var imgBox = h('div', { class: 'bd-img-ed' });
-          function drawImg() {
-            MK.clear(imgBox);
-            if (cell.img) imgBox.appendChild(h('div', { class: 'bd-thumb' }, h('img', { src: cell.img, alt: '' }),
-              h('button', { type: 'button', class: 'mini-x', title: 'احذف الصورة', 'aria-label': 'احذف الصورة', onclick: function () { delete cell.img; drawImg(); } }, MK.icon('trash'))));
-            else imgBox.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { pickImage(function (u) { cell.img = u; drawImg(); }); } }, MK.icon('image'), 'صورة'));
-          }
-          drawImg();
-          return h('div', { class: 'bd-cell item-box' },
-            h('div', { class: 'bd-cell-h' }, h('span', { class: 'bd-v' }, ar(vals[ri])), h('span', { class: 'spacer' }),
-              col.cells.length > 1 ? h('button', { type: 'button', class: 'mini-x', title: 'احذف السؤال', 'aria-label': 'احذف السؤال', onclick: function () { col.cells.splice(ri, 1); rerender(); } }, MK.icon('trash')) : null),
-            q, a, imgBox);
-        });
-        if (col.cells.length < MAXQ) cells.push(h('button', { type: 'button', class: 'btn small soft', onclick: function () { col.cells.push({ q: '', a: '' }); rerender(); } }, MK.icon('plus'), 'أضف سؤالًا'));
-        grid.appendChild(h('div', { class: 'bd-col' },
-          h('div', { class: 'bd-col-h' }, h('span', { class: 'num' }, ar(ci + 1)), nm,
-            c.cols.length > 2 ? h('button', { type: 'button', class: 'mini-x', 'aria-label': 'حذف العمود', onclick: function () { c.cols.splice(ci, 1); rerender(); } }, MK.icon('trash')) : null),
-          h('button', { type: 'button', class: 'btn small soft', onclick: function () { importColumn(c, ci, rerender); } }, MK.icon('upload'), 'استورد أسئلة هذا العمود'),
-          cells));
+        var nm = h('input', { type: 'text', list: 'bd-cols-dl', value: col.name, title: col.name, placeholder: c.colType === 'lessons' ? 'اسم الدرس' : 'اسم المجال', 'aria-label': 'اسم العمود ' + (ci + 1) });
+        nm.addEventListener('input', function () { col.name = nm.value; nm.title = nm.value; });
+        grid.appendChild(h('div', { class: 'bd-ed-head c' + (ci % 6) }, nm,
+          h('div', { class: 'bd-ed-htools' },
+            h('button', { type: 'button', class: 'ce-ic', title: 'استورد أسئلة هذا العمود', 'aria-label': 'استورد أسئلة العمود ' + (ci + 1), onclick: function () { importColumn(c, ci, rerender); } }, MK.icon('upload')),
+            c.cols.length > 2 ? h('button', { type: 'button', class: 'ce-ic', title: 'احذف العمود', 'aria-label': 'احذف العمود ' + (ci + 1), onclick: function () { c.cols.splice(ci, 1); touch(); rerender(); } }, MK.icon('trash')) : null)));
       });
+      for (var ri = 0; ri <= Math.min(rowsN, MAXQ - 1); ri++) {
+        c.cols.forEach(function (col, ci) {
+          var r = ri, cell = col.cells[r];
+          if (ri > col.cells.length || (ri === col.cells.length && col.cells.length >= MAXQ)) { grid.appendChild(h('span')); return; }
+          if (!cell) { grid.appendChild(h('button', { type: 'button', class: 'bd-ed-tile add', onclick: function () { openCell(col, ci, r); } }, MK.icon('plus'), 'سؤال')); return; }
+          var has = String(cell.q || '').trim();
+          grid.appendChild(h('button', { type: 'button', class: 'bd-ed-tile' + (has ? ' full' : ''), title: has ? MK.plain(cell.q) : 'اكتب السؤال', onclick: function () { openCell(col, ci, r); } },
+            h('b', null, ar(vals[ri])), h('span', null, has ? MK.plain(cell.q).slice(0, 40) : 'اكتب السؤال'), cell.img ? MK.icon('image') : null));
+        });
+      }
       box.appendChild(grid);
       if (c.cols.length < 6) box.appendChild(h('button', { type: 'button', class: 'btn ghost', onclick: function () { c.cols.push(blankCol(4, '')); rerender(); } }, MK.icon('plus'), 'أضف عمودًا'));
       return box;

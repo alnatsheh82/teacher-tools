@@ -51,13 +51,6 @@
     draw(); return box;
   }
   MK.cardImgButton = imgButton;
-  // زر «فراغ» يبدّل بين ظاهر ومخفي
-  function blankToggle(obj, onChange) {
-    var b = h('button', { type: 'button', class: 'btn small sg-blank' + (obj.hide ? ' on' : ''), 'aria-pressed': obj.hide ? 'true' : 'false', title: 'يظهر للطالب فراغًا يملؤه' });
-    function draw() { MK.clear(b); b.appendChild(MK.icon(obj.hide ? 'check' : 'plus')); b.appendChild(document.createTextNode(obj.hide ? 'فراغ' : 'اجعله فراغًا')); b.classList.toggle('on', !!obj.hide); b.classList.toggle('ghost', !obj.hide); b.setAttribute('aria-pressed', obj.hide ? 'true' : 'false'); }
-    b.onclick = function () { obj.hide = !obj.hide; draw(); if (onChange) onChange(); };
-    draw(); return b;
-  }
   function has(x) { return x && (String(x.t || '').trim() || x.img); }
   function keyOf(x) { return MK.normAr ? MK.normAr(MK.plain(x.t || '')) + '|' + (x.img ? x.img.length + x.img.slice(-24) : '') : String(x.t || '').trim() + '|' + (x.img || ''); }
   function content(x) {
@@ -72,14 +65,48 @@
     if (!Array.isArray(c.distract)) c.distract = [];
     var box = h('div', { class: 'sg-dis' }, h('h3', null, 'بطاقات مشتتة (اختيارية)'),
       h('div', { class: 'hint' }, 'بطاقات خاطئة لا مكان لها، تبقى في الأسفل ولا تمنع «تحقق». حتى ٦ بطاقات.'));
+    var list = h('div', { class: 'sg-dis-list' });
     c.distract.forEach(function (d, i) {
-      box.appendChild(h('div', { class: 'vn-row' },
-        bindInput(h('input', { type: 'text', placeholder: 'بطاقة مشتتة', 'aria-label': 'بطاقة مشتتة ' + (i + 1) }), d, 't'), imgButton(d, 'img'),
-        h('button', { type: 'button', class: 'icon-btn', title: 'احذف', 'aria-label': 'احذف البطاقة المشتتة', onclick: function () { c.distract.splice(i, 1); rerender(); } }, MK.icon('trash'))));
+      var nd = nodeEd(d, 'dis', 'بطاقة مشتتة ' + (i + 1), box, function () { c.distract.splice(i, 1); rerender(); touch(box); });
+      nd.querySelector('.ed-tg').remove();
+      list.appendChild(nd);
     });
-    if (c.distract.length < 6) box.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { c.distract.push({ t: '', img: '' }); rerender(); } }, MK.icon('plus'), 'أضف بطاقة مشتتة'));
+    box.appendChild(list);
+    if (c.distract.length < 6) box.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { c.distract.push({ t: '', img: '' }); rerender(); touch(box); } }, MK.icon('plus'), 'أضف بطاقة مشتتة'));
     return box;
   }
+
+  // ===== أدوات المحرر المرئي =====
+  function touch(el) { el.dispatchEvent(new Event('input', { bubbles: true })); }
+  function countHoles(box) { var n = box.querySelectorAll('.ed-node.hole').length, e = box.querySelector('.ed-count'); if (e) e.textContent = 'الفراغات: ' + ar(n); }
+  function edLegend(box, what) {
+    return h('div', { class: 'ed-legend' },
+      h('span', null, 'اضغط ', h('span', { class: 'ed-ico-demo' }, MK.icon('hole')), ' داخل ' + what + ' لتجعله فراغًا يملؤه الطالب'),
+      h('span', { class: 'ed-swatch-wrap' }, h('span', { class: 'ed-swatch' }), 'فراغ'),
+      h('span', { class: 'ed-count' }));
+  }
+  // مربع قابل للتعديل: نص يكبر مع المحتوى + أيقونة الفراغ + أيقونة الصورة (+ حذف عند التمرير)
+  function nodeEd(x, cls, label, box, onRemove) {
+    var ta = MK.ui.grow(bindInput(h('textarea', { rows: 1, placeholder: label, 'aria-label': label }), x, 't'));
+    var d = h('div', { class: 'ed-node ' + cls + (x.hide ? ' hole' : '') });
+    var tg = h('button', { type: 'button', class: 'ed-tg', title: 'اجعله فراغًا', 'aria-label': 'اجعله فراغًا: ' + label, 'aria-pressed': x.hide ? 'true' : 'false' }, MK.icon('hole'));
+    tg.onclick = function () { x.hide = !x.hide; d.classList.toggle('hole', x.hide); tg.setAttribute('aria-pressed', x.hide ? 'true' : 'false'); countHoles(box); touch(box); };
+    var th = h('div', { class: 'ed-thumb' });
+    var im = h('button', { type: 'button', class: 'ed-im', title: 'أضف صورة', 'aria-label': 'أضف صورة: ' + label });
+    function drawImg() {
+      MK.clear(th); MK.clear(im); im.appendChild(MK.icon('image'));
+      d.classList.toggle('has-img', !!x.img);
+      if (x.img) th.appendChild(h('span', { class: 'ed-thumb-in' }, h('img', { src: x.img, alt: '' }),
+        h('button', { type: 'button', class: 'mini-x', title: 'احذف الصورة', 'aria-label': 'احذف الصورة', onclick: function () { x.img = ''; drawImg(); touch(box); } }, MK.icon('close'))));
+    }
+    im.onclick = function () { MK.pickCardImage(function (u) { x.img = u; drawImg(); touch(box); }); };
+    drawImg();
+    d.appendChild(th); d.appendChild(ta); d.appendChild(tg); d.appendChild(im);
+    if (onRemove) d.appendChild(h('button', { type: 'button', class: 'ed-rm', title: 'احذف', 'aria-label': 'احذف: ' + label, onclick: onRemove }, MK.icon('trash')));
+    return d;
+  }
+  MK.edNode = function (x, cls, label, box, onRemove) { var d = nodeEd(x, cls, label, box, onRemove); var t = d.querySelector('.ed-tg'); if (t) t.remove(); return d; };
+  function linkEd(x, ph) { return bindInput(h('input', { type: 'text', class: 'ed-link', placeholder: ph, 'aria-label': ph }), x, 'link'); }
 
   // ===== محرك الفراغات =====
   // o: { slots: [{el, ans}], distract: [..], pool: عنصر, hint: نص, layout(): بعد كل تغيير }
@@ -213,32 +240,34 @@
       var b = function () { var n = node(); n.kids = [node()]; return n; };
       return { root: node(), branches: [b(), b(), b()], distract: [{ t: '', img: '' }] };
     },
-    edit: function (c, rerender) {
-      var box = h('div', { class: 'sg-edit' });
+    edit: function (c) {
       if (!Array.isArray(c.branches)) c.branches = [];
       if (!Array.isArray(c.distract)) c.distract = [];
       c.branches.forEach(function (b) { if (!Array.isArray(b.kids)) b.kids = []; });
-      box.appendChild(h('div', { class: 'ws-banner' }, MK.icon('info'), h('span', null, 'اكتب المفاهيم، واضغط «اجعله فراغًا» على المربعات التي يملؤها الطالب. كلمة الربط تظهر على السهم فوق المربع، وهي اختيارية. حتى ٦ فروع، وتحت كل فرع حتى ٣ تفاصيل.')));
-      box.appendChild(h('div', { class: 'item-box sg-rootbox' }, h('h3', null, 'المفهوم الرئيس'),
-        h('div', { class: 'vn-row' }, bindInput(h('input', { type: 'text', placeholder: 'مثال: أقسام المياه', 'aria-label': 'المفهوم الرئيس' }), c.root, 't'), imgButton(c.root, 'img'), blankToggle(c.root))));
-      c.branches.forEach(function (b, i) {
-        var bx = h('div', { class: 'item-box sg-branch' },
-          itemHead(i + 1, c.branches.length > 1 ? function () { c.branches.splice(i, 1); rerender(); } : null, 'فرع'),
-          h('div', { class: 'vn-row' }, bindInput(h('input', { type: 'text', class: 'sg-link', placeholder: 'كلمة الربط (اختيارية)', 'aria-label': 'كلمة الربط للفرع ' + (i + 1) }), b, 'link'),
-            bindInput(h('input', { type: 'text', placeholder: 'الفرع', 'aria-label': 'الفرع ' + (i + 1) }), b, 't'), imgButton(b, 'img'), blankToggle(b)));
-        var kl = h('div', { class: 'sg-kids' });
-        b.kids.forEach(function (k, j) {
-          kl.appendChild(h('div', { class: 'vn-row sg-kid' }, h('span', { class: 'sg-kn' }, MK.icon('next')),
-            bindInput(h('input', { type: 'text', class: 'sg-link', placeholder: 'كلمة الربط', 'aria-label': 'كلمة الربط للتفصيل' }), k, 'link'),
-            bindInput(h('input', { type: 'text', placeholder: 'تفصيل', 'aria-label': 'تفصيل ' + (j + 1) + ' للفرع ' + (i + 1) }), k, 't'), imgButton(k, 'img'), blankToggle(k),
-            h('button', { type: 'button', class: 'icon-btn', title: 'احذف التفصيل', 'aria-label': 'احذف التفصيل', onclick: function () { b.kids.splice(j, 1); rerender(); } }, MK.icon('trash'))));
+      var box = h('div', { class: 'sg-edit cm-ed' });
+      function draw() {
+        MK.clear(box);
+        box.appendChild(edLegend(box, 'المربع'));
+        box.appendChild(h('div', { class: 'cm-ed-root' }, nodeEd(c.root, 'root', 'المفهوم الرئيس', box)));
+        var cols = h('div', { class: 'cm-ed-cols', style: { gridTemplateColumns: 'repeat(' + c.branches.length + ', minmax(150px, 1fr))' + (c.branches.length < MAXB ? ' 64px' : '') } });
+        c.branches.forEach(function (b, i) {
+          var col = h('div', { class: 'cm-ed-col' });
+          col.appendChild(h('div', { class: 'cm-ed-colbar' }, linkEd(b, 'كلمة الربط'),
+            c.branches.length > 2 ? h('button', { type: 'button', class: 'ce-ic', title: 'احذف الفرع ' + (i + 1), 'aria-label': 'احذف الفرع ' + (i + 1), onclick: function () { c.branches.splice(i, 1); draw(); touch(box); } }, MK.icon('trash')) : null));
+          col.appendChild(nodeEd(b, 'br', 'الفرع ' + (i + 1), box));
+          b.kids.forEach(function (k, j) {
+            col.appendChild(linkEd(k, 'كلمة الربط'));
+            col.appendChild(nodeEd(k, 'kd', 'تفصيل ' + (j + 1) + ' للفرع ' + (i + 1), box, function () { b.kids.splice(j, 1); draw(); touch(box); }));
+          });
+          if (b.kids.length < MAXK) col.appendChild(h('button', { type: 'button', class: 'cm-ed-add', onclick: function () { b.kids.push(node()); draw(); touch(box); } }, MK.icon('plus'), 'تفصيل'));
+          cols.appendChild(col);
         });
-        bx.appendChild(kl);
-        if (b.kids.length < MAXK) bx.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { b.kids.push(node()); rerender(); } }, MK.icon('plus'), 'أضف تفصيلًا'));
-        box.appendChild(bx);
-      });
-      if (c.branches.length < MAXB) box.appendChild(h('button', { type: 'button', class: 'btn ghost', onclick: function () { var n = node(); n.kids = []; c.branches.push(n); rerender(); } }, MK.icon('plus'), 'أضف فرعًا'));
-      box.appendChild(distractEditor(c, rerender));
+        if (c.branches.length < MAXB) cols.appendChild(h('button', { type: 'button', class: 'cm-ed-add cm-ed-addb', onclick: function () { var n = node(); n.kids = []; c.branches.push(n); draw(); touch(box); } }, MK.icon('plus'), 'فرع'));
+        box.appendChild(h('div', { class: 'cm-ed-scroll' }, cols));
+        box.appendChild(distractEditor(c, draw));
+        countHoles(box);
+      }
+      draw();
       return box;
     },
     options: function () { return [h('div', { class: 'hint' }, 'يتحقق الطالب بعد ملء الفراغات كلها: تبقى الصحيحة وترجع الخاطئة. فرديًا يكمل هو أو طالب جديد، وجماعيًا تتناوب الفرق.')]; },
@@ -312,31 +341,34 @@
       var r = function () { return { h: '', cells: [cell(), cell(), cell()] }; };
       return { cols: ['', '', ''], n: 2, rows: [r(), r(), r()], distract: [{ t: '', img: '' }] };
     },
-    edit: function (c, rerender) {
-      var box = h('div', { class: 'sg-edit' });
+    edit: function (c) {
       if (!Array.isArray(c.cols)) c.cols = ['', '', ''];
       while (c.cols.length < 3) c.cols.push('');
       if (!Array.isArray(c.rows)) c.rows = [];
+      if (!Array.isArray(c.distract)) c.distract = [];
       c.rows.forEach(function (r) { if (!Array.isArray(r.cells)) r.cells = []; while (r.cells.length < 3) r.cells.push(cell()); });
-      box.appendChild(h('div', { class: 'field' }, h('label', null, 'عدد الأعمدة'),
-        MK.choice([{ value: 2, label: 'عمودان' }, { value: 3, label: 'ثلاثة أعمدة' }], c.n, function (v) { c.n = v; rerender(); }, { label: 'عدد الأعمدة' })));
-      var hd = h('div', { class: 'ct-ed-cols n' + c.n }, h('div', { class: 'hint' }, 'جانب المقارنة'));
-      for (var i = 0; i < c.n; i++) hd.appendChild(bindInput(h('input', { type: 'text', placeholder: i === 0 ? 'مثال: الزكاة' : i === 1 ? 'مثال: الصدقة' : 'العمود ' + ar(i + 1), 'aria-label': 'عنوان العمود ' + (i + 1) }), c.cols, i));
-      box.appendChild(h('div', { class: 'ws-banner' }, MK.icon('info'), h('span', null, 'اكتب عناوين الأعمدة والصفوف ومحتوى الخانات، واضغط «اجعله فراغًا» على الخانات التي يملؤها الطالب. حتى ٨ صفوف.')));
-      box.appendChild(hd);
-      c.rows.forEach(function (r, k) {
-        var row = h('div', { class: 'item-box ct-ed-row' }, itemHead(k + 1, c.rows.length > 1 ? function () { c.rows.splice(k, 1); rerender(); } : null, 'صف'));
-        var g = h('div', { class: 'ct-ed-cols n' + c.n });
-        g.appendChild(bindInput(h('input', { type: 'text', placeholder: 'مثال: الحكم', 'aria-label': 'عنوان الصف ' + (k + 1) }), r, 'h'));
-        for (var j = 0; j < c.n; j++) {
-          var cl = r.cells[j];
-          g.appendChild(h('div', { class: 'ct-ed-cell' }, bindInput(h('input', { type: 'text', placeholder: 'الخانة', 'aria-label': 'خانة الصف ' + (k + 1) + ' العمود ' + (j + 1) }), cl, 't'),
-            h('div', { class: 'ct-ed-tools' }, imgButton(cl, 'img'), blankToggle(cl))));
-        }
-        row.appendChild(g); box.appendChild(row);
-      });
-      if (c.rows.length < MAXR) box.appendChild(h('button', { type: 'button', class: 'btn ghost', onclick: function () { c.rows.push({ h: '', cells: [cell(), cell(), cell()] }); rerender(); } }, MK.icon('plus'), 'أضف صفًا'));
-      box.appendChild(distractEditor(c, rerender));
+      var box = h('div', { class: 'sg-edit ct-ed' });
+      function draw() {
+        MK.clear(box);
+        var n = c.n === 3 ? 3 : 2;
+        box.appendChild(h('div', { class: 'field' }, h('label', null, 'عدد الأعمدة'),
+          MK.choice([{ value: 2, label: 'عمودان' }, { value: 3, label: 'ثلاثة أعمدة' }], n, function (v) { c.n = v; draw(); touch(box); }, { label: 'عدد الأعمدة' })));
+        box.appendChild(edLegend(box, 'الخانة'));
+        var g = h('div', { class: 'ct-ed-grid', style: { gridTemplateColumns: 'minmax(110px, 0.7fr) repeat(' + n + ', minmax(0, 1fr)) 32px' } });
+        g.appendChild(h('span'));
+        for (var i = 0; i < n; i++) g.appendChild(h('div', { class: 'ct-ed-head k' + i }, MK.ui.grow(bindInput(h('textarea', { rows: 1, placeholder: i === 0 ? 'مثال: الزكاة' : i === 1 ? 'مثال: الصدقة' : 'العمود ' + ar(i + 1), 'aria-label': 'عنوان العمود ' + (i + 1) }), c.cols, i))));
+        g.appendChild(h('span'));
+        c.rows.forEach(function (r, k) {
+          g.appendChild(h('div', { class: 'ct-ed-rh' }, MK.ui.grow(bindInput(h('textarea', { rows: 1, placeholder: 'مثال: الحكم', 'aria-label': 'عنوان الصف ' + (k + 1) }), r, 'h'))));
+          for (var j = 0; j < n; j++) g.appendChild(nodeEd(r.cells[j], 'cell', 'خانة الصف ' + (k + 1) + ' العمود ' + (j + 1), box));
+          g.appendChild(c.rows.length > 2 ? h('button', { type: 'button', class: 'ce-ic', title: 'احذف الصف ' + (k + 1), 'aria-label': 'احذف الصف ' + (k + 1), onclick: function () { c.rows.splice(k, 1); draw(); touch(box); } }, MK.icon('trash')) : h('span'));
+        });
+        box.appendChild(g);
+        if (c.rows.length < MAXR) box.appendChild(h('div', { class: 'ce-foot' }, h('button', { type: 'button', class: 'btn small ghost', onclick: function () { c.rows.push({ h: '', cells: [cell(), cell(), cell()] }); draw(); touch(box); } }, MK.icon('plus'), 'أضف صفًا')));
+        box.appendChild(distractEditor(c, draw));
+        countHoles(box);
+      }
+      draw();
       return box;
     },
     options: function () { return [h('div', { class: 'hint' }, 'يتحقق الطالب بعد ملء الخانات الفارغة كلها: تبقى الصحيحة وترجع الخاطئة. فرديًا يكمل هو أو طالب جديد، وجماعيًا تتناوب الفرق.')]; },
