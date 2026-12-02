@@ -67,3 +67,25 @@ header { background: linear-gradient(90deg, #8a1538, #6d1030); }
 .gate-bar { background: #fff8e6; border: 1px solid #ecd28c; }
 .gate-bar b { color: #8a1538; }
 a.hlink { text-decoration: none; display: inline-block; }
+/* الإنشاء والتحرير */
+.start-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.lesson-dlg { width: min(900px, 96vw); max-height: 94vh; }
+.ld-body { padding: 4px 18px 18px; display: grid; gap: 12px; }
+.sym-bar { position: sticky; top: 0; z-index: 2; background: #fff; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; }
+.sym-bar .sym { border: 1px solid #d8c3ca; background: #fbf5f7; border-radius: 8px; padding: 2px 10px; cursor: pointer; font: 16px 'Sakkal Majalla', 'Noto Naskh Arabic', serif; }
+.ld-items { display: grid; gap: 12px; }
+.ld-item { border: 1px solid #e3d5da; border-radius: 12px; padding: 10px 12px; background: #fffdfd; }
+.ld-ih { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.ld-ih b { color: var(--maroon); }
+.ld-f { display: grid; gap: 4px; margin-bottom: 8px; }
+.ld-f textarea, .ld-f input, .ld-f select { width: 100%; font: inherit; }
+.ld-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.ld-row .ld-f { flex: 1; min-width: 120px; }
+.ld-verse { font: 24px/2 'kfgqpc_hafs_uthmanic_script', serif; background: #f7f3f4; border-radius: 8px; padding: 8px 12px; max-height: 240px; overflow: auto; text-align: justify; }
+.ld-verse .brk { font-family: 'KFGQPC Uthman Taha Naskh', serif; }
+.ld-verse small { font: 14px 'Sakkal Majalla', serif; color: #666; }
+.ld-grid { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.ld-grid th, .ld-grid td { border: 1px solid #e5e5e5; padding: 3px; vertical-align: top; }
+.ld-grid input, .ld-grid textarea { width: 100%; font: inherit; border: 0; background: transparent; }
+.ld-add { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: #f7eef1; border-radius: 10px; padding: 8px 10px; }
