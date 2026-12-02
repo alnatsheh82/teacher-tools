@@ -204,5 +204,40 @@
     "quran-data.js": "fc4cc1b8e23ebe2776a14b3c9626c65020df5545c7bcbbc04647f9bdce62bc7d"
    }
   }
+ },
+ "muead-malazem": {
+  "name": "معد الملازم",
+  "number": "1.1.0",
+  "version": "1.1.0",
+  "date": "2026-12-02",
+  "dir": "v4/malazem",
+  "message": "صدر معد الملازم 1.1.0.",
+  "notes": [
+   "أول إصدار: نسخة الطالب ونموذج الإجابة من ملزمة Word، بغلاف وألوان موحدة ومعاينة."
+  ],
+  "download": "https://github.com/alnatsheh82/teacher-tools/raw/main/downloads/%D9%85%D8%B9%D8%AF%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%D8%B2%D9%85.zip",
+  "files": {
+   "icons/apple-touch-icon.png": "ece440d9d89d06acdb49293c52fd7e9198d5cebe986bc4bae00879feeda8bb5b",
+   "icons/favicon-16.png": "fe809db4b84c08581d12dc039671cb375437ee2d0ba04473afacfab6c59cf12f",
+   "icons/favicon-32.png": "be4c7db0114689ca8d7e838eed3068a906629482c62b5dbc410249c072c34046",
+   "icons/icon-192.png": "a034fa91ce0460694cd32fc0a5cb97fb9cce0e15e84f5fb4910ed4e8f946bdfe",
+   "icons/icon-512.png": "3274ba2101bfd167cbe4b8815159a46df11074344ec382698e4325fd3719b776",
+   "icons/icon.svg": "470ae4ad6e833c0cdc8ff0376e51e9e495af85b9bc0fc28552c6c928da51a823",
+   "icons/malazem.ico": "6f5286abfad7d6724a30ac844cbb3cc8d5ebf388af77e1da9b5d72310548c9d6",
+   "static/app.js": "4846bb6ccdd7266c010609b083a153ebac0b2f76b11dd369897794c5550a4f8b",
+   "static/awraq.css": "18e26df3c0806be510f12262ff12e7ff34e20859fb78cd279972788d95bb6815",
+   "static/curriculum.js": "dad00c761d1c454557a9d82ce50454ffa5a1d51a3032ffe1e0e95420da4600ba",
+   "static/engine.js": "a62274dda0986b8cc3cb40560dd66cbf8aa1cb9c0df33cc1a195396a487c8441",
+   "static/frames.js": "ac7ef561eb3fd8d346e8b3c9d9571ed17d5d35f06cc81f672afef506625ae002",
+   "static/jszip.min.js": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+   "static/malazem.css": "87442412b03d733b44a1679937128dff5137d73f4a0bf2f894ab5b58a99fe26c",
+   "static/preview.js": "86b2c8c3e194ee880a4e4ab67ce146ec44bca6272f15d570ba7cf8a1d1cd8c2d",
+   "static/rules-img.js": "0e2b1a27a29db882027ba367a7fafe1bbb2d0ddbd37c51c49c84d5fb186eca2e",
+   "static/style.css": "dd5134e6a77bc316eaf7c1521d3b18c8779d9d70a13ce19ce83a69c1a6ca98e1",
+   "static/update.js": "93eee186654ac5147cd7d887120e343915572de3fabce92884e205d3b23d0437",
+   "static/xml.js": "afcd17df8930b439bd8536f2df73e587435055ec8bf088bf99e384d881d12915",
+   "أدوات المعلمين.html": "3607fade175bb823007c12d28b9a66dc6b8f2af260e45f77b3786efc42be1cc6",
+   "index.html": "91bf95bf714d2b929879fafc8a1fac1bdd819fb5627cc296cae9b45e9fc73dde"
+  }
  }
 }

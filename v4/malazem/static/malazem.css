@@ -1,0 +1,69 @@
+/* معد الملازم — تنسيقات خاصة */
+:root { --maroon: #1f6f78; --soft: #eef6f6; }
+header { background: linear-gradient(90deg, #1f6f78, #17565d); }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.header-actions .ghost { background: #ffffff22; color: #fff; border: 1px solid #ffffff55; border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.ver { font-size: 12px; opacity: .8; }
+.step { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--maroon); color: #fff; font-weight: bold; margin-inline-end: 8px; }
+.sec-title { display: flex; align-items: center; }
+.linkish { background: none; border: 0; color: var(--maroon); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.drop { border: 2px dashed #b9cfd1; border-radius: 12px; padding: 26px; text-align: center; background: #f7fbfb; cursor: pointer; transition: .15s; }
+.drop.over { background: #e3f1f1; border-color: var(--maroon); }
+.book-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 16px 0 6px; }
+.pill { background: var(--maroon); color: #fff; border-radius: 20px; padding: 2px 12px; font-size: 13px; }
+.grow { flex: 1; }
+.lesson-row { display: grid; grid-template-columns: 34px minmax(200px, 1fr) 90px 120px 120px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+.lesson-row .ln { width: 28px; height: 28px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-weight: bold; color: var(--maroon); }
+.lesson-row .lq { color: #667; font-size: 13px; }
+.lesson-row .lp { grid-column: 2 / -1; font-size: 13px; color: #556; }
+.lesson-row .lp pre { white-space: pre-wrap; font: inherit; margin: 4px 0 0; background: #fafafa; padding: 6px 10px; border-radius: 6px; }
+.mini-ph { display: block; }
+.design { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+.grid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.span2 { grid-column: span 2; }
+.frames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 6px 0 14px; }
+.frame { border: 2px solid #e2e5ea; border-radius: 10px; background: #fff; padding: 6px; cursor: pointer; display: grid; gap: 4px; font: inherit; font-size: 13px; }
+.frame img { width: 100%; aspect-ratio: 210/297; display: block; border-radius: 4px; }
+.frame.on { border-color: var(--maroon); box-shadow: 0 0 0 3px #1f6f7833; }
+.swatches { display: flex; gap: 10px; margin: 6px 0 14px; flex-wrap: wrap; }
+.sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #ccd; cursor: pointer; position: relative; display: grid; place-items: center; font-weight: bold; color: #555; background: #f3f3f3; }
+.sw.on { box-shadow: 0 0 0 3px #333; }
+.sw.custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.colors input[type=color] { height: 38px; padding: 2px; width: 100%; }
+.cover-prev { position: sticky; top: 80px; display: grid; gap: 8px; justify-items: center; }
+.cover-prev img { width: 100%; aspect-ratio: 210/297; border: 1px solid #dde; border-radius: 6px; box-shadow: 0 4px 18px #0002; background: #fff; }
+input.num { width: 60px; display: inline-block; margin: 0 4px; }
+.export-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+button.big { font-size: 17px; padding: 10px 26px; }
+.lesson-exports { display: flex; flex-wrap: wrap; gap: 8px; }
+.bank-row { margin-top: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.status { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f2b33; color: #fff; padding: 10px 20px; border-radius: 10px; box-shadow: 0 6px 20px #0004; z-index: 50; }
+.foot { text-align: center; color: #889; font-size: 13px; padding: 10px 0 30px; }
+.logo-preview img { max-width: 100%; max-height: 100%; }
+@media (max-width: 860px) { .design { grid-template-columns: 1fr; } .frames { grid-template-columns: repeat(3, 1fr); } .lesson-row { grid-template-columns: 30px 1fr; } }
+/* المعاينة */
+#previewDialog { width: min(980px, 96vw); max-height: 94vh; }
+.pv-bar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 0 18px; }
+#previewDialog .pv-wrap { display: grid; justify-items: center; gap: 16px; margin: 0 18px 18px; }
+.pv-page { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); direction: rtl; flex: none; transform-origin: top center; }
+.pv-full .pv-content img { width: 100% !important; height: 100% !important; }
+.pv-content { overflow: hidden; color: #000; font-family: 'Sakkal Majalla', 'Traditional Arabic', serif; }
+.pv-content .pv-p { white-space: pre-wrap; word-wrap: break-word; }
+.pv-dots { flex: 1; border-bottom: 1.5px dotted #7f7f7f; margin-bottom: .45em; }
+.pv-no { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 12px; color: #888; }
+.pv-full .pv-no { display: none; }
+.pv-measure { position: absolute; left: -99999px; top: 0; visibility: hidden; }
+.page-warn { background: #fff6e5; border: 1px solid #f0c36d; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+.page-warn b { color: #9a5b00; }
+.lp-badge { font-size: 12px; border-radius: 12px; padding: 1px 8px; background: #eef6f6; color: #1f6f78; white-space: nowrap; }
+.lp-badge.over { background: #fde8e8; color: #b42318; font-weight: bold; }
+.shrink-btn { font-size: 12px; }
+.lesson-row { grid-template-columns: 34px minmax(200px, 1fr) 90px 110px 120px 120px; }
+/* شريط التحديث وأول مرة — على طراز الأدوات */
+header { background: linear-gradient(90deg, #8a1538, #6d1030); }
+:root { --maroon: #8a1538; --soft: #f7eef1; }
+.upd-bar, .gate-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+.upd-bar { background: #eaf5ee; border: 1px solid #bfe0cb; color: #1e6b43; font-weight: bold; }
+.gate-bar { background: #fff8e6; border: 1px solid #ecd28c; }
+.gate-bar b { color: #8a1538; }
+a.hlink { text-decoration: none; display: inline-block; }

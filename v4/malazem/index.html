@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- معد الملازم — جميع الحقوق محفوظة © 2026 أ. محمد سعيد النتشة (m.alnatsheh0701@education.qa) -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معد الملازم</title>
+<meta name="theme-color" content="#8a1538">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="static/style.css?v=1">
+<link rel="stylesheet" href="static/awraq.css?v=1">
+<link rel="stylesheet" href="static/malazem.css?v=1.1.0">
+</head>
+<body>
+<header>
+  <h1 class="brand"><img src="icons/icon.svg" alt="" width="34" height="34"> معد الملازم <small>ملازم المراجعة والتجويد: نسخة الطالب ونموذج الإجابة</small></h1>
+  <div class="header-actions">
+    <button type="button" id="previewBtn" class="ghost">معاينة</button>
+    <button type="button" id="folderBtn" class="ghost">اختيار المجلد</button>
+    <a class="ghost hlink" href="أدوات المعلمين.html">أدوات المعلمين</a>
+    <span class="ver" id="ver"></span>
+  </div>
+</header>
+<main>
+<div id="updBar" class="upd-bar" hidden><span id="updText"></span> <button type="button" class="primary" id="updBtn">حدّث الآن</button></div>
+<div id="gate" class="gate-bar" hidden>
+  <b>أول مرة:</b> اضغط «اختيار المجلد» ← افتح «المستندات» ← اختر «معد الملازم» ← «تحديد مجلد» ← «عرض الملفات» و«حفظ التغييرات». فتُحفظ ملازمك في «معد الملازم\الملازم»، وتحدّث الأداة نفسها.
+  <button type="button" class="primary" id="gateBtn">اختيار المجلد</button>
+</div>
+<div id="error" role="alert" class="error-msg" hidden></div>
+
+<section>
+  <div class="sec-title"><span class="step">1</span><h2>بيانات المدرسة والمعلم</h2></div>
+  <p class="note">تُحفظ على جهازك، فلا تكتبها مرة أخرى. <button type="button" class="linkish" id="importProfileBtn">استيرادها من معد أوراق العمل</button></p>
+  <input type="file" id="profileFile" accept=".json,application/json" hidden>
+  <div class="grid">
+    <label>اسم المدرسة<input id="school" placeholder="مثال: مدرسة قطر التقنية الثانوية للبنين"></label>
+    <label>اسم المعلم<input id="teacher"></label>
+    <label>المادة<input id="subject" value="التربية الإسلامية"></label>
+    <div class="logo-box">
+      <span class="logo-title">شعار المدرسة <span class="hint-inline">(اختياري، يظهر على الغلاف)</span></span>
+      <div class="logo-row">
+        <div class="logo-preview" id="logoPreview"><span>لا يوجد شعار</span></div>
+        <div class="logo-actions">
+          <button type="button" class="mini" id="logoBtn">رفع صورة الشعار</button>
+          <button type="button" class="mini danger-mini" id="logoRemove" hidden>حذف الشعار</button>
+        </div>
+      </div>
+      <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <label class="check-line"><input type="checkbox" id="teacherShow" checked> إظهار اسمي على الغلاف</label>
+  </div>
+</section>
+
+<section>
+  <div class="sec-title"><span class="step">2</span><h2>ملف الملزمة</h2></div>
+  <div class="drop" id="drop">
+    <b>ارفع نسخة الإجابات من الملزمة (ملف Word)</b>
+    <p class="note">اسحب الملف إلى هنا، أو <button type="button" class="linkish" id="pickBtn">اختره من جهازك</button>. الأداة تقرأ الإجابات منه، وتُخرج نسخة الطالب ونموذج الإجابة.</p>
+    <input type="file" id="docFile" accept=".docx" hidden>
+  </div>
+  <div id="bookInfo" hidden>
+    <div class="book-head">
+      <span class="pill" id="typePill"></span>
+      <span id="bookSummary"></span>
+      <span class="grow"></span>
+      <label class="inline">نوع الملزمة
+        <select id="typeSel"><option value="review">مراجعة (أسئلة مقالية)</option><option value="tajweed">أحكام التجويد والحفظ</option></select>
+      </label>
+    </div>
+    <p class="note">راجع الدروس: صحّح اسم كل درس، أو اختره من القائمة. إن قسمت الأداة درسًا خطأً فاضغط «ضمّ إلى السابق».</p>
+    <datalist id="lessonList"></datalist>
+    <div id="lessons"></div>
+  </div>
+</section>
+
+<section id="designSec" hidden>
+  <div class="sec-title"><span class="step">3</span><h2>الغلاف والتصميم</h2></div>
+  <div class="design">
+    <div class="design-fields">
+      <div class="grid g2">
+        <label class="span2">عنوان الملزمة<input id="title"></label>
+        <label>الصف
+          <select id="grade"><option value="">—</option><option>الصف العاشر</option><option>الصف الحادي عشر</option><option>الصف الثاني عشر</option><option>الصف التاسع</option><option>الصف الثامن</option><option>الصف السابع</option></select>
+        </label>
+        <label>الفصل الدراسي
+          <select id="sem"><option value="">—</option><option>الفصل الدراسي الأول</option><option>الفصل الدراسي الثاني</option><option>الفصل الدراسي الثالث</option></select>
+        </label>
+        <label class="span2">العام الدراسي<input id="year" placeholder="2026 – 2027"></label>
+      </div>
+      <span class="field-label">تصميم الإطار</span>
+      <div class="frames" id="frames"></div>
+      <span class="field-label">لون الملزمة</span>
+      <div class="swatches" id="swatches"></div>
+      <p class="note">لون الملزمة يغيّر الغلاف وإطار الصفحة وأشرطة العناوين وصناديق الآيات والجداول ولون الأسئلة. والإجابات بالأسود.</p>
+      <label class="check-line"><input type="checkbox" id="rulesOn"> إضافة صفحة أحكام التجويد بعد الغلاف</label>
+      <label class="check-line"><input type="checkbox" id="pageBreak" checked> كل درس يبدأ في صفحة جديدة</label>
+      <label class="check-line" id="memoWrap" hidden>في الحفظ تظهر للطالب أول <input type="number" id="memoWords" min="1" max="30" value="6" class="num"> كلمات من كل آية، والباقي أسطر</label>
+    </div>
+    <div class="cover-prev">
+      <div class="seg small" id="prevSeg"><button type="button" data-v="student" class="on">نسخة الطالب</button><button type="button" data-v="teacher">نموذج الإجابة</button></div>
+      <img id="coverImg" alt="معاينة الغلاف">
+    </div>
+  </div>
+</section>
+
+<section id="exportSec" hidden>
+  <div class="sec-title"><span class="step">4</span><h2>التصدير</h2></div>
+  <div id="pageWarn" class="page-warn" hidden></div>
+  <div class="export-row">
+    <button type="button" class="primary big" id="exportAll">تصدير الملزمة كاملة</button>
+    <button type="button" class="soft" id="previewBtn2">معاينة</button>
+    <p class="note">يخرج ملفان: نسخة الطالب ونموذج الإجابة. <span id="saveWhere"></span></p>
+  </div>
+  <h3>تصدير درس واحد</h3>
+  <div id="lessonExports" class="lesson-exports"></div>
+  <div class="bank-row" hidden>
+    <button type="button" class="soft" id="bankBtn">إرسال الأسئلة إلى بنك الأوراق</button>
+    <p class="note" id="bankNote">يُخرج ملفًا تستورده في معد أوراق العمل من «بنك الأوراق ← استيراد».</p>
+  </div>
+</section>
+<div id="status" class="status" hidden></div>
+</main>
+<dialog id="previewDialog">
+  <div class="dialog-head">
+    <h2>معاينة الملزمة</h2>
+    <div>
+      <button type="button" id="previewExport" class="primary">تصدير إلى Word</button>
+      <button type="button" id="previewClose">إغلاق</button>
+    </div>
+  </div>
+  <div class="pv-bar">
+    <div class="seg small" id="pvSeg"><button type="button" data-v="student" class="on">نسخة الطالب</button><button type="button" data-v="teacher">نموذج الإجابة</button></div>
+    <label class="inline">العرض <select id="pvLesson"></select></label>
+  </div>
+  <p class="note" id="previewNote"></p>
+  <div id="previewBody" class="pv-wrap"></div>
+</dialog>
+<div id="measure" class="pv-measure" aria-hidden="true"></div>
+<footer class="foot">معد الملازم — من أدوات المعلمين · أ. محمد سعيد النتشة</footer>
+
+<script src="static/jszip.min.js"></script>
+<script src="static/xml.js?v=1.1.0"></script>
+<script src="static/engine.js?v=1.1.0"></script>
+<script src="static/frames.js?v=1.1.0"></script>
+<script src="static/rules-img.js?v=1.1.0"></script>
+<script src="static/curriculum.js?v=1.1.0"></script>
+<script src="static/preview.js?v=1.1.0"></script>
+<script src="static/update.js?v=1.1.0"></script>
+<script src="static/app.js?v=1.1.0"></script>
+</body>
+</html>
