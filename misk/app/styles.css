@@ -1341,7 +1341,7 @@ body.player .layout{display:none}
 .vn-c.k0,.vn-lab.k0{--c:var(--p1)}.vn-c.k1,.vn-lab.k1{--c:var(--p2)}.vn-c.k2,.vn-lab.k2{--c:var(--p3)}
 .vn-board.over .vn-c{stroke-dasharray:22 10}
 .vn-lab{position:absolute;transform:translate(-50%,-50%);background:var(--c);color:#fff;font-weight:900;font-size:clamp(18px,2vw,30px);padding:6px 22px;border-radius:999px;box-shadow:0 5px 0 rgba(0,0,0,.18);white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:1}
-.vn-pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;align-items:center;width:clamp(220px,24vw,400px);max-height:calc(100vh - 320px);overflow:auto;align-self:stretch;padding:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--surface2) 55%,transparent);border:2px dashed var(--line)}
+.vn-pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:safe center;align-items:center;width:clamp(220px,24vw,400px);max-height:calc(100vh - 320px);overflow:auto;align-self:stretch;padding:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--surface2) 55%,transparent);border:2px dashed var(--line)}
 .vn-pool.empty{visibility:hidden}
 @media (max-aspect-ratio:5/4){.vn-main{flex-direction:column}.vn-pool{width:100%;max-height:none;min-height:76px;align-self:auto}.vn-board{height:auto;width:min(100%,94vw)}.vn-pool.empty{display:none}}
 .chip.vn-card{--c:var(--surface);background:var(--surface);color:var(--ink);border:3px solid var(--line);box-shadow:0 5px 0 var(--line);font-size:clamp(16px,1.5vw,25px);padding:6px 16px;min-height:46px;display:inline-flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;white-space:normal;text-align:center}
@@ -1378,7 +1378,7 @@ body.player .layout{display:none}
 .sg-main{display:flex;gap:clamp(12px,2vw,26px);width:100%;flex:1;min-height:0;justify-content:center}
 .sg-main.sg-bottom{flex-direction:column;align-items:center}
 .sg-main.sg-side{align-items:flex-start}
-.sg-pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;align-items:center;padding:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--surface2) 55%,transparent);border:2px dashed var(--line);min-height:72px}
+.sg-pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:safe center;align-items:center;padding:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--surface2) 55%,transparent);border:2px dashed var(--line);min-height:72px}
 .sg-main.sg-bottom .sg-pool{width:min(1400px,100%)}
 .sg-main.sg-side .sg-pool{width:clamp(200px,22vw,360px);align-self:stretch;max-height:calc(100vh - 300px);overflow:auto}
 .sg-pool:not(:has(.sg-card)){visibility:hidden}
@@ -1576,3 +1576,25 @@ body.player .layout{display:none}
 .vn-ed-zh i.k0{background:var(--p1)}.vn-ed-zh i.k1{background:var(--p2)}.vn-ed-zh i.k2{background:var(--p3)}
 .vn-ed-zh span{margin-inline-start:4px}
 .ed-node.vn-card-ed textarea{padding-inline-start:10px}
+/* القصيدة في المسح التدريجي */
+.poem-scroll{--rows:8}
+.poem-head{text-align:center;margin:-6px 0 clamp(4px,1.2vh,14px);position:relative}
+.poem-title{font-family:var(--font-text);font-weight:700;color:var(--primary);font-size:clamp(22px,min(2.8vw,4.2vh),48px);line-height:1.35}
+.poem-poet{font-family:var(--font-text);color:var(--muted);font-size:clamp(15px,min(1.6vw,2.4vh),28px);line-height:1.4}
+.poem-scroll{padding-block:clamp(22px,3.2vh,44px)}
+.poem-part{position:absolute;inset-inline-end:0;top:0;font-family:var(--font-ui);font-weight:800;font-size:14px;color:var(--muted);background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:2px 12px}
+.poem-verses{--fs:clamp(18px,min(2.3vw,calc((100vh - 540px) / (var(--rows) * 1.8))),50px);font-size:var(--fs);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:3.2em;row-gap:0;width:min(100%,25em);margin:0 auto;position:relative}
+.poem-verses::before{content:"";position:absolute;top:.4em;bottom:.4em;left:50%;width:0;border-left:2px dotted color-mix(in srgb,var(--gold) 55%,transparent)}
+.poem-h{font-family:var(--font-text);font-size:1em;line-height:1.8;color:var(--ink);text-align:justify;text-align-last:justify;text-justify:inter-word;white-space:normal}
+.poem-h:empty{min-height:1.95em}
+.poem-scroll .erase-source{margin-top:clamp(6px,1.4vh,16px)}
+.lvl-seg{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:3px}
+.lvl-lbl{font-weight:800;color:var(--muted);font-size:14px;padding:0 10px}
+.lvl-seg .lvl{border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:var(--ink);padding:5px 14px;border-radius:999px;cursor:pointer}
+.lvl-seg .lvl.on{background:var(--primary);color:#fff}
+.poem-ed-head{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media (max-width:640px){.poem-ed-head{grid-template-columns:1fr}}
+.th-poem{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;text-align:justify}
+.th-poem>div{text-align-last:justify}
+.poem-h .w{display:inline-block;line-height:1.4}
+.poem-h.measuring{text-align:start;text-align-last:start}

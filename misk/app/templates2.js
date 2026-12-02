@@ -583,7 +583,7 @@
         }) };
       }
     },
-    erase: { out: function (c) { return c.texts.map(function (t) { return { a: t.intro || '', b: t.text }; }); }, in: function (ps) { return { texts: ps.map(function (p) { return { intro: p.a, text: p.b, source: '' }; }), mode: 'random', steps: 4, includeExtras: false }; } },
+    erase: { out: function (c) { if (c.kind === 'poem') return ((c.poem && c.poem.verses) || []).filter(function (v) { return (v.a || '').trim() && (v.b || '').trim(); }).map(function (v) { return { a: v.a, b: v.b }; }); return c.texts.map(function (t) { return { a: t.intro || '', b: t.text }; }); }, in: function (ps) { return { texts: ps.map(function (p) { return { intro: p.a, text: p.b, source: '' }; }), mode: 'random', steps: 4, includeExtras: false }; } },
     unjumble: { out: function (c) { return c.items.map(function (i) { return { a: i.term, b: noSlash(i.definition) }; }); }, in: function (ps) { return { items: ps.map(function (p) { return { term: p.a, definition: p.b }; }), shuffle: false }; } },
     match: { out: function (c) { return c.pairs.map(function (p) { return { a: p.a, b: p.b }; }); }, in: function (ps) { return { pairs: ps.map(function (p) { return { a: p.a, b: p.b }; }), shuffle: true }; } },
     flash: { out: function (c) { return c.cards.map(function (x) { return { a: x.front, b: x.back }; }); }, in: function (ps) { return { cards: ps.map(function (p) { return { front: p.a, back: p.b }; }), shuffle: false }; } },

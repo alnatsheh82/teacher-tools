@@ -330,7 +330,14 @@
       case 'match': var ps = (c.pairs || []).slice(0, 3);
         ps.forEach(function (p) { box.appendChild(h('div', { class: 'th-mrow' }, h('span', { class: 'th-term' }, MK.rich(p.a)), h('span', { class: 'th-slot' }))); });
         box.appendChild(h('div', { class: 'th-chips' }, ps.map(function (p, i) { return chip(p.b.length > 22 ? p.b.slice(0, 21) + '…' : p.b, i + 1); }))); break;
-      case 'erase': var t = (c.texts || [])[0] || { text: '' }, ws = t.text.split(/\s+/).slice(0, 14);
+      case 'erase': if (c.kind === 'poem') {
+          var pv = h('div', { class: 'th-scroll th-poem' });
+          ((c.poem && c.poem.verses) || []).slice(0, 3).forEach(function (v, vi) {
+            [v.a, v.b].forEach(function (s, si) { var hw = h('div'); (s || '').split(/\s+/).filter(Boolean).forEach(function (w, wi) { hw.appendChild((si === 1 && vi % 2 === 0) || (wi % 3 === 1 && vi % 2) ? h('span', { class: 'th-gap' }) : document.createTextNode(w)); hw.appendChild(document.createTextNode(' ')); }); pv.appendChild(hw); });
+          });
+          box.appendChild(pv); break;
+        }
+        var t = (c.texts || [])[0] || { text: '' }, ws = t.text.split(/\s+/).slice(0, 14);
         var line = h('div', { class: 'th-scroll' + (/﴿/.test(t.text) ? ' qr' : '') });
         ws.forEach(function (w, i) { line.appendChild(i % 3 === 1 ? h('span', { class: 'th-gap' }) : document.createTextNode(w)); line.appendChild(document.createTextNode(' ')); });
         box.appendChild(line); break;

@@ -168,12 +168,92 @@
     { id: 'alternate', short: 'كلمة وكلمة' },
     { id: 'first', short: 'يبقى أول حرف' }
   ];
+  var HEMI = { id: 'hemi', short: 'العجز كاملًا' };
+  var POEM_PAGE = 8;
+  // مستوى المسح عند عرض القصيدة (للطلاب الضعاف)
+  var LEVELS = [{ id: 'light', label: 'خفيف', f: 0.25 }, { id: 'mid', label: 'متوسط', f: 0.5 }, { id: 'full', label: 'كامل', f: 1 }];
+  function blankPoem() { return { title: '', poet: '', source: '', verses: [{ a: '', b: '' }] }; }
+  function poemVerses(p) { return ((p && p.verses) || []).filter(function (v) { return (v.a || '').trim() || (v.b || '').trim(); }); }
+  // لصق قصيدة كاملة: سطر فيه فاصل (... أو … أو *** أو Tab أو مسافات كثيرة) = بيت، وإلا فكل سطرين بيت
+  function parsePoem(txt) {
+    var lines = txt.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean), out = [], pend = null;
+    var SEP = /\s*(?:\.{3,}|…+|\*{2,}|\t+|\s{3,}|ـ{3,})\s*/;
+    lines.forEach(function (l) {
+      var m = l.split(SEP).filter(Boolean);
+      if (m.length >= 2) { if (pend != null) { out.push({ a: pend, b: '' }); pend = null; } out.push({ a: m[0], b: m.slice(1).join(' ') }); }
+      else if (pend == null) pend = l;
+      else { out.push({ a: pend, b: l }); pend = null; }
+    });
+    if (pend != null) out.push({ a: pend, b: '' });
+    return out;
+  }
+  var refreshEraseOpts = null;
+  // ===== الكشيدة: مدّ الشطر ليملأ عرضه بالتطويل بدل المسافات =====
+  var AR_L = /[ء-يٱ-ۓ]/, NO_FWD = /[اأإآٱدذرزوؤةءى]/, HAR = /[ً-ٰٟۖ-ۭ]/;
+  // مواضع يصح فيها التطويل: بعد حرف يتصل بما بعده (مع حركاته) وقبل حرف عربي، ولا نفصل «لا»
+  function joints(s) {
+    var out = [], i = 0;
+    while (i < s.length) {
+      var ch = s[i], j = i + 1;
+      while (j < s.length && HAR.test(s[j])) j++;
+      if (j < s.length && AR_L.test(ch) && !NO_FWD.test(ch) && AR_L.test(s[j]) && !(ch === 'ل' && /[اأإآٱ]/.test(s[j]))) out.push(j);
+      i = j;
+    }
+    return out;
+  }
+  function stretchStr(s, n) {
+    var js = joints(s);
+    if (!n || !js.length) return s;
+    // من آخر الكلمة إلى أولها، ولا نوزّع على مواضع كثيرة
+    js = js.reverse().slice(0, Math.max(1, Math.ceil(n / 2)));
+    var add = js.map(function () { return 0; });
+    for (var k = 0; k < n; k++) add[k % js.length]++;
+    var cuts = js.map(function (p, i) { return { p: p, n: add[i] }; }).sort(function (a, b) { return b.p - a.p; });
+    cuts.forEach(function (c) { s = s.slice(0, c.p) + new Array(c.n + 1).join('ـ') + s.slice(c.p); });
+    return s;
+  }
+  function poemEdit(p, rerender) {
+    var grid = MK.ui.grid(p.verses, {
+      cols: [{ key: 'a', label: 'الصدر', ph: 'الشطر الأول' }, { key: 'b', label: 'العجز', ph: 'الشطر الثاني' }],
+      make: function () { return { a: '', b: '' }; }, min: 1, max: 160, add: 'أضف بيتًا',
+      hint: 'كل سطر بيت. تُعرض ' + ar(POEM_PAGE) + ' أبيات في الشاشة، وما زاد يُقسَّم إلى مقاطع. ويمكنك لصق القصيدة كاملة في أول خانة.'
+    });
+    grid.addEventListener('paste', function (e) {
+      var cell = e.target;
+      if (!cell || !cell.classList || !cell.classList.contains('ce-cell')) return;
+      var txt = (e.clipboardData || window.clipboardData).getData('text') || '';
+      if (!/\n/.test(txt.trim())) return;
+      var vs = parsePoem(txt);
+      if (!vs.length) return;
+      e.preventDefault();
+      var all = grid.querySelectorAll('.ce-cell'), row = Math.floor(Array.prototype.indexOf.call(all, cell) / 2);
+      var cur = p.verses[row];
+      if (cur && !(cur.a || '').trim() && !(cur.b || '').trim()) p.verses.splice(row, 1); else row++;
+      Array.prototype.splice.apply(p.verses, [row, 0].concat(vs));
+      MK.toast('عدد الأبيات المضافة: ' + ar(vs.length));
+      rerender();
+    });
+    return h('div', { class: 'item-box' },
+      h('div', { class: 'poem-ed-head' },
+        field('عنوان القصيدة', bindInput(h('input', { type: 'text', placeholder: 'دع الأيام' }), p, 'title')),
+        field('اسم الشاعر (اختياري)', bindInput(h('input', { type: 'text', placeholder: 'الإمام الشافعي' }), p, 'poet'))),
+      field('الأبيات', grid),
+      field('التخريج أو المصدر (اختياري)', bindInput(h('input', { type: 'text', placeholder: 'ديوان الإمام الشافعي' }), p, 'source')));
+  }
   var erase = {
     id: 'erase', name: 'المسح التدريجي', icon: 'eraser', teamsOk: false, timerOk: false,
-    desc: 'لحفظ الحديث والآيات والتعاريف: تختفي الكلمات تدريجيًا ويردّد الطلاب النص.',
-    blank: function () { return { texts: [{ intro: '', text: '', source: '' }], mode: 'random', steps: 4, includeExtras: false }; },
+    desc: 'لحفظ الحديث والآيات والتعاريف والقصائد: تختفي الكلمات تدريجيًا ويردّد الطلاب النص.',
+    blank: function () { return { kind: 'text', texts: [{ intro: '', text: '', source: '' }], poem: blankPoem(), mode: 'random', steps: 4, includeExtras: false }; },
     edit: function (c, rerender) {
+      if (!c.poem || !Array.isArray(c.poem.verses)) c.poem = blankPoem();
+      if (!c.poem.verses.length) c.poem.verses.push({ a: '', b: '' });
+      if (!c.texts || !c.texts.length) c.texts = [{ intro: '', text: '', source: '' }];
       var box = h('div');
+      box.appendChild(field('نوع المحتوى', MK.choice([{ value: 'text', label: 'نص: حديث أو آية أو تعريف' }, { value: 'poem', label: 'قصيدة' }], c.kind === 'poem' ? 'poem' : 'text', function (v) {
+        c.kind = v; if (v !== 'poem' && c.mode === 'hemi') c.mode = 'random';
+        rerender(); if (refreshEraseOpts) refreshEraseOpts();
+      }, { label: 'نوع المحتوى' })));
+      if (c.kind === 'poem') { box.appendChild(poemEdit(c.poem, rerender)); return box; }
       c.texts.forEach(function (t, i) {
         box.appendChild(h('div', { class: 'item-box' },
           itemHead(i + 1, c.texts.length > 1 ? function () { c.texts.splice(i, 1); rerender(); } : null, 'نص'),
@@ -186,22 +266,53 @@
       return box;
     },
     options: function (c) {
-      var modes = MK.choice(MODES.map(function (m) { return { value: m.id, label: m.short }; }), c.mode, function (v) { c.mode = v; }, { cls: 'col', label: 'طريقة المسح' });
-      var steps = MK.choice([3, 4, 5, 6, 8].map(function (n) { return { value: n, label: String(n) }; }), +c.steps, function (v) { c.steps = v; }, { label: 'عدد مراحل المسح' });
-      return [field('طريقة المسح', modes), field('عدد مراحل المسح', steps, 'كل ضغطة على «امسح» تُخفي جزءًا، حتى يختفي النص كله.'),
-        toggle('يدخل الراوي والتخريج في المسح', c, 'includeExtras')];
+      var wrap = h('div');
+      function draw() {
+        MK.clear(wrap);
+        var poem = c.kind === 'poem';
+        if (!poem && c.mode === 'hemi') c.mode = 'random';
+        var list = poem ? MODES.concat([HEMI]) : MODES;
+        var stepsF = field('عدد مراحل المسح', MK.choice([3, 4, 5, 6, 8].map(function (n) { return { value: n, label: String(n) }; }), +c.steps, function (v) { c.steps = v; }, { label: 'عدد مراحل المسح' }), 'كل ضغطة على «امسح» تُخفي جزءًا، حتى يختفي النص كله.');
+        var hemiHint = h('div', { class: 'hint' }, 'الضغطة الأولى تُخفي الأعجاز كلها، والثانية تُخفي الصدور أيضًا.');
+        function sync() { var hm = c.mode === 'hemi'; stepsF.style.display = hm ? 'none' : ''; hemiHint.style.display = hm ? '' : 'none'; }
+        var modes = MK.choice(list.map(function (m) { return { value: m.id, label: m.short }; }), c.mode, function (v) { c.mode = v; sync(); }, { cls: 'col', label: 'طريقة المسح' });
+        wrap.appendChild(field('طريقة المسح', h('div', null, modes, hemiHint)));
+        wrap.appendChild(stepsF);
+        wrap.appendChild(toggle(poem ? 'يدخل التخريج في المسح' : 'يدخل الراوي والتخريج في المسح', c, 'includeExtras'));
+        if (poem) wrap.appendChild(h('div', { class: 'hint', style: { margin: '8px 0 14px' } }, 'للطلاب الضعاف: أثناء العرض تختار مستوى المسح (خفيف: ربع الكلمات، متوسط: النصف، كامل) لكل طالب.'));
+        sync();
+      }
+      refreshEraseOpts = draw;
+      draw();
+      return [wrap];
     },
     validate: function (c) {
+      if (c.kind === 'poem') return poemVerses(c.poem).length ? null : 'اكتب بيتًا واحدًا على الأقل.';
       if (!c.texts.some(function (t) { return t.text.trim(); })) return 'اكتب النص المراد حفظه.';
       return null;
     },
     play: function (ctx) {
-      var c = ctx.act.content, texts = c.texts.filter(function (t) { return t.text.trim(); });
-      var ti = 0, step = 0, steps = +c.steps || 4;
-      var words = [], order = [];
+      var c = ctx.act.content, poem = c.kind === 'poem';
+      var pages;
+      if (poem) {
+        var vs = poemVerses(c.poem); pages = [];
+        // تقسيم متوازن: ١٠ أبيات = ٥ + ٥ لا ٨ + ٢
+        var np = Math.ceil(vs.length / POEM_PAGE), per = Math.ceil(vs.length / np);
+        for (var pi = 0; pi < vs.length; pi += per) pages.push(vs.slice(pi, pi + per));
+      } else pages = c.texts.filter(function (t) { return t.text.trim(); });
+      var hemi = poem && c.mode === 'hemi';
+      var ti = 0, step = 0, steps = hemi ? 2 : (+c.steps || 4);
+      var level = 'full';
+      var words = [], order = [], ajzCount = 0;
+      function main(w) { return poem ? (w.part === 'sadr' || w.part === 'ajz') : w.part === 'text'; }
       function buildOrder() {
-        var idxs = []; words.forEach(function (w, i) { if (w.hideable && (c.includeExtras || w.part === 'text')) idxs.push(i); });
-        if (c.mode === 'end') order = idxs.slice().reverse();
+        var idxs = []; words.forEach(function (w, i) { if (w.hideable && (c.includeExtras || main(w))) idxs.push(i); });
+        if (hemi) {
+          var aj = idxs.filter(function (i) { return words[i].part === 'ajz'; }), rest = idxs.filter(function (i) { return words[i].part !== 'ajz'; });
+          ajzCount = aj.length;
+          order = MK.shuffle(aj).concat(MK.shuffle(rest));
+        }
+        else if (c.mode === 'end') order = idxs.slice().reverse();
         else if (c.mode === 'alternate') order = idxs.filter(function (_, k) { return k % 2 === 1; }).concat(idxs.filter(function (_, k) { return k % 2 === 0; }));
         else order = MK.shuffle(idxs);
       }
@@ -214,10 +325,45 @@
         w.el = el;
         return [w.pre, el, w.post];
       }
+      // أعد كتابة الكلمة بعدد من التطويلات
+      function setKashida(w, n) {
+        w.kas = n;
+        var el = w.el, fl = el.querySelector('.fl');
+        if (fl) { var rest = firstCluster(w.core)[1]; MK.clear(el); el.appendChild(fl); el.appendChild(document.createTextNode(stretchStr(rest, n))); }
+        else el.textContent = stretchStr(w.core, n);
+      }
+      function canStretch(w) { return joints(c.mode === 'first' ? firstCluster(w.core)[1] : w.core).length > 0; }
+      function lineWidth(line) { var r = document.createRange(); r.selectNodeContents(line); return r.getBoundingClientRect().width; }
+      function fitLine(line) {
+        var lw = line._words || [];
+        lw.forEach(function (w) { if (w.kas) setKashida(w, 0); });
+        line.classList.add('measuring');
+        var avail = line.clientWidth, natural = lineWidth(line), cand = lw.filter(canStretch);
+        if (!cand.length || natural >= avail) { line.classList.remove('measuring'); return; }
+        var probe = h('span', null, 'ـــــــــــــــــــ'); line.appendChild(probe);
+        var tw = probe.getBoundingClientRect().width / 10; line.removeChild(probe);
+        var need = Math.floor((avail - natural) / (tw || 1));
+        function apply(total) {
+          // توزيع متساوٍ، والزيادة للكلمات الأطول
+          var base = Math.floor(total / cand.length), extra = total % cand.length;
+          var byLen = cand.slice().sort(function (a, b) { return b.core.length - a.core.length; });
+          byLen.forEach(function (w, i) { setKashida(w, base + (i < extra ? 1 : 0)); });
+        }
+        apply(need);
+        // تصحيح بسيط إن تجاوز العرض بسبب التشكيل
+        var guard = 0;
+        while (need > 0 && lineWidth(line) > avail - 1 && guard++ < 40) apply(--need);
+        line.classList.remove('measuring');
+      }
+      var fitTimer = null;
+      function fitAll() { Array.prototype.forEach.call(ctx.body.querySelectorAll('.poem-h'), fitLine); }
+      function fitSoon() { clearTimeout(fitTimer); fitTimer = setTimeout(fitAll, 120); }
       function renderLine(cls, part, str) {
         var line = h('div', { class: cls });
+        line._words = [];
         tokenize(str).forEach(function (w, k) {
           w.part = part;
+          if (w.hideable) line._words.push(w);
           if (k) line.appendChild(document.createTextNode(' '));
           if (!w.hideable) { line.appendChild(document.createTextNode(w.pre + w.core + w.post)); return; }
           words.push(w);
@@ -227,22 +373,45 @@
       }
       var dots;
       function render() {
-        var t = texts[ti], body = MK.clear(ctx.body);
+        var body = MK.clear(ctx.body);
         words = []; step = 0;
-        ctx.setProgress(texts.length > 1 ? ti / texts.length : 0);
-        var scroll = h('div', { class: 'scroll' });
-        if (t.intro && t.intro.trim()) scroll.appendChild(renderLine('erase-intro', 'intro', t.intro));
-        scroll.appendChild(renderLine('erase-text' + (/﴿/.test(t.text) ? ' qr' : ''), 'text', t.text));
-        if (t.source && t.source.trim()) scroll.appendChild(renderLine('erase-source', 'source', t.source));
+        ctx.setProgress(pages.length > 1 ? ti / pages.length : 0);
+        var scroll;
+        if (poem) {
+          var p = c.poem, chunk = pages[ti];
+          scroll = h('div', { class: 'scroll poem-scroll', style: { '--rows': chunk.length } });
+          var head = h('div', { class: 'poem-head' });
+          if ((p.title || '').trim()) head.appendChild(h('div', { class: 'poem-title' }, p.title));
+          if ((p.poet || '').trim()) head.appendChild(h('div', { class: 'poem-poet' }, p.poet));
+          if (pages.length > 1) head.appendChild(h('div', { class: 'poem-part' }, MK.t('المقطع ') + ar(ti + 1) + MK.t(' من ') + ar(pages.length)));
+          if (head.children.length) scroll.appendChild(head);
+          var grid = h('div', { class: 'poem-verses' });
+          chunk.forEach(function (v) {
+            grid.appendChild(renderLine('poem-h sadr', 'sadr', v.a || ''));
+            grid.appendChild(renderLine('poem-h ajz', 'ajz', v.b || ''));
+          });
+          scroll.appendChild(grid);
+          if ((p.source || '').trim()) scroll.appendChild(renderLine('erase-source', 'source', p.source));
+        } else {
+          var t = pages[ti];
+          scroll = h('div', { class: 'scroll' });
+          if (t.intro && t.intro.trim()) scroll.appendChild(renderLine('erase-intro', 'intro', t.intro));
+          scroll.appendChild(renderLine('erase-text' + (/﴿/.test(t.text) ? ' qr' : ''), 'text', t.text));
+          if (t.source && t.source.trim()) scroll.appendChild(renderLine('erase-source', 'source', t.source));
+        }
         body.appendChild(scroll);
+        if (poem) { requestAnimationFrame(fitAll); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll); }
         buildOrder();
         dots = h('div', { class: 'steps-dots', 'aria-hidden': 'true' });
         for (var i = 0; i < steps; i++) dots.appendChild(h('i'));
         foot();
         apply(false);
       }
+      function levelF() { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === level) return LEVELS[i].f; return 1; }
       function apply(animate) {
-        var n = Math.round(order.length * step / steps);
+        var f = poem ? levelF() : 1, cap = Math.round(order.length * f), n;
+        if (hemi && f === 1) n = step === 0 ? 0 : (step === 1 ? ajzCount : order.length);
+        else n = Math.round(cap * step / steps);
         var hide = {}; order.slice(0, n).forEach(function (i) { hide[i] = 1; });
         words.forEach(function (w, i) {
           var g = !!hide[i];
@@ -250,7 +419,12 @@
           w.el.classList.toggle('gone', g);
         });
         Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i < step); });
-        stepLabel.textContent = step === 0 ? MK.t('النص كاملًا') : (step === steps ? MK.t('اختفى النص كله، ردّدوه من الذاكرة') : MK.t('المرحلة ') + ar(step) + MK.t(' من ') + ar(steps));
+        var lbl;
+        if (step === 0) lbl = poem ? MK.t('الأبيات كاملة') : MK.t('النص كاملًا');
+        else if (step === steps) lbl = !poem ? MK.t('اختفى النص كله، ردّدوه من الذاكرة') : (f < 1 ? MK.t('اكتمل المسح، ردّدوا الأبيات') : MK.t('اختفت الأبيات كلها، ردّدوها من الذاكرة'));
+        else if (hemi && f === 1) lbl = MK.t('اختفت الأعجاز، ردّدوا الأبيات');
+        else lbl = MK.t('المرحلة ') + ar(step) + MK.t(' من ') + ar(steps);
+        stepLabel.textContent = lbl;
         btnErase.disabled = step >= steps; btnBack.disabled = step <= 0;
         tapHint.classList.toggle('hidden', step === 0);
         if (animate) MK.sound.erase();
@@ -264,13 +438,26 @@
         var showAll = h('button', { type: 'button', class: 'btn ghost big', onclick: function () { step = 0; apply(false); MK.sound.reveal(); } }, MK.icon('eye'), MK.t('إظهار الكل'));
         var hideAll = h('button', { type: 'button', class: 'btn ghost big', onclick: function () { step = steps; apply(true); } }, MK.t('إخفاء الكل'));
         var row = [btnBack, btnErase, showAll, hideAll];
-        if (texts.length > 1) {
+        if (pages.length > 1) {
           row.unshift(h('button', { type: 'button', class: 'btn soft big', disabled: ti === 0, onclick: function () { ti--; render(); } }, MK.icon('back'), MK.t('السابق')));
-          row.push(h('button', { type: 'button', class: 'btn soft big', disabled: ti === texts.length - 1, onclick: function () { ti++; render(); } }, MK.t('التالي'), MK.icon('next')));
+          row.push(h('button', { type: 'button', class: 'btn soft big', disabled: ti === pages.length - 1, onclick: function () { ti++; render(); } }, MK.t('التالي'), MK.icon('next')));
         }
         tapHint = h('span', { class: 'tap-hint' }, MK.t('اضغط على الفراغ لتظهر الكلمة'));
+        var top = h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', justifyContent: 'center' } }, dots, stepLabel, tapHint);
+        if (poem) {
+          var seg = h('div', { class: 'lvl-seg', role: 'radiogroup', 'aria-label': MK.t('مستوى المسح') }, h('span', { class: 'lvl-lbl' }, MK.t('مستوى المسح')));
+          LEVELS.forEach(function (L) {
+            var b = h('button', { type: 'button', role: 'radio', class: 'lvl' + (L.id === level ? ' on' : ''), 'aria-checked': L.id === level ? 'true' : 'false', title: L.f < 1 ? MK.t(L.f === 0.25 ? 'يُمسح ربع الكلمات فقط' : 'يُمسح نصف الكلمات فقط') : MK.t('تُمسح الكلمات كلها'), onclick: function () {
+              level = L.id;
+              Array.prototype.forEach.call(seg.querySelectorAll('.lvl'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+              apply(false);
+            } }, MK.t(L.label));
+            seg.appendChild(b);
+          });
+          top.appendChild(seg);
+        }
         ctx.foot.appendChild(h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', width: '100%' } },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', justifyContent: 'center' } }, dots, stepLabel, tapHint),
+          top,
           h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' } }, row)));
       }
       // أزرار جهاز العرض (الريموت) ولوحة المفاتيح
@@ -280,10 +467,13 @@
         else if (e.key === 'ArrowRight' || e.key === 'PageUp') { e.preventDefault(); btnBack.click(); }
       }
       document.addEventListener('keydown', onKey);
+      if (poem) window.addEventListener('resize', fitSoon);
       render();
-      return function () { document.removeEventListener('keydown', onKey); };
+      return function () { document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fitSoon); clearTimeout(fitTimer); };
     }
   };
+  MK.EN = MK.EN || {};
+  Object.assign(MK.EN, { 'المقطع ': 'Part ', 'الأبيات كاملة': 'All verses', 'اكتمل المسح، ردّدوا الأبيات': 'Erasing done. Recite the verses!', 'اختفت الأبيات كلها، ردّدوها من الذاكرة': 'All verses are hidden. Recite them from memory!', 'اختفت الأعجاز، ردّدوا الأبيات': 'Second halves hidden. Recite the verses!', 'مستوى المسح': 'Erase level', 'خفيف': 'Light', 'متوسط': 'Medium', 'كامل': 'Full', 'يُمسح ربع الكلمات فقط': 'Only a quarter of the words', 'يُمسح نصف الكلمات فقط': 'Only half of the words', 'تُمسح الكلمات كلها': 'All the words' });
 
   // ====== ٣) رتّب التعريف ======
   function chunksOf(def) {
