@@ -1583,7 +1583,7 @@ body.player .layout{display:none}
 .poem-poet{font-family:var(--font-text);color:var(--muted);font-size:clamp(15px,min(1.6vw,2.4vh),28px);line-height:1.4}
 .poem-scroll{padding-block:clamp(22px,3.2vh,44px)}
 .poem-part{position:absolute;inset-inline-end:0;top:0;font-family:var(--font-ui);font-weight:800;font-size:14px;color:var(--muted);background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:2px 12px}
-.poem-verses{--fs:clamp(18px,min(2.3vw,calc((100vh - 540px) / (var(--rows) * 1.8))),50px);font-size:var(--fs);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:3.2em;row-gap:0;width:min(100%,25em);margin:0 auto;position:relative}
+.poem-verses{--fs:clamp(18px,min(2.3vw,calc((100vh - 540px) / (var(--rows) * 1.8))),50px);font-size:var(--fs);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:3.2em;row-gap:0;width:min(100%,calc(var(--fs) * 25));margin:0 auto;position:relative}
 .poem-verses::before{content:"";position:absolute;top:.4em;bottom:.4em;left:50%;width:0;border-left:2px dotted color-mix(in srgb,var(--gold) 55%,transparent)}
 .poem-h{font-family:var(--font-text);font-size:1em;line-height:1.8;color:var(--ink);text-align:justify;text-align-last:justify;text-justify:inter-word;white-space:normal}
 .poem-h:empty{min-height:1.95em}
@@ -1598,3 +1598,5 @@ body.player .layout{display:none}
 .th-poem>div{text-align-last:justify}
 .poem-h .w{display:inline-block;line-height:1.4}
 .poem-h.measuring{text-align:start;text-align-last:start}
+.poem-h{white-space:nowrap}
+.poem-verses.measuring .poem-h{text-align:start;text-align-last:start}

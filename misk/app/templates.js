@@ -356,7 +356,20 @@
         line.classList.remove('measuring');
       }
       var fitTimer = null;
-      function fitAll() { Array.prototype.forEach.call(ctx.body.querySelectorAll('.poem-h'), fitLine); }
+      function fitAll() {
+        var grid = ctx.body.querySelector('.poem-verses');
+        if (!grid) return;
+        var lines = grid.querySelectorAll('.poem-h');
+        // كل شطر في سطر واحد: إن لم يتسع أطول شطر صغُر خط القصيدة كلها بالقدر نفسه
+        Array.prototype.forEach.call(lines, function (l) { (l._words || []).forEach(function (w) { if (w.kas) setKashida(w, 0); }); });
+        grid.style.fontSize = '';
+        grid.classList.add('measuring');
+        var fs = parseFloat(getComputedStyle(grid).fontSize), worst = 1;
+        Array.prototype.forEach.call(lines, function (l) { var r = lineWidth(l) / (l.clientWidth || 1); if (r > worst) worst = r; });
+        if (worst > 1) grid.style.fontSize = (Math.floor(fs / worst * 0.97 * 10) / 10) + 'px';
+        grid.classList.remove('measuring');
+        Array.prototype.forEach.call(lines, fitLine);
+      }
       function fitSoon() { clearTimeout(fitTimer); fitTimer = setTimeout(fitAll, 120); }
       function renderLine(cls, part, str) {
         var line = h('div', { class: cls });
