@@ -53,15 +53,17 @@
  },
  "muead-awraq": {
   "name": "معد أوراق العمل",
-  "number": "5.0.3",
-  "version": "5.0.3",
-  "date": "2026-11-29",
+  "number": "5.0.4",
+  "version": "5.0.4",
+  "date": "2026-12-20",
   "dir": "v4/awraq",
-  "message": "صدر معد أوراق العمل 5.0.3.",
+  "message": "انتقل معد أوراق العمل إلى الموقع myhaqibah.com: يعمل من المتصفح دون تثبيت، وتبقى بياناتك معك.",
   "notes": [
-   "قائمة «المزيد»: صارت تتمرر إلى آخرها على الشاشات الصغيرة دون الحاجة إلى تصغير العرض."
+   "افتح الموقع myhaqibah.com ثم «معد أوراق العمل».",
+   "في الشريط الأصفر اختر مجلد «أدوات المعلمين» في «المستندات»، فتعود إليك بياناتك كلها: الملف الشخصي والكشوف وبنك الأوراق والخطة العلاجية.",
+   "النسخة المثبّتة على جهازك لن تصلها تحديثات بعد اليوم."
   ],
-  "download": "https://github.com/alnatsheh82/teacher-tools/raw/main/downloads/%D9%85%D8%B9%D8%AF%20%D8%A3%D9%88%D8%B1%D8%A7%D9%82%20%D8%A7%D9%84%D8%B9%D9%85%D9%84.zip",
+  "download": "https://myhaqibah.com/awraq/",
   "files": {
    "icons/apple-touch-icon.png": "1bacac75bce23bd75467a6268c1bf4546173916dc7cbc7fb0b131bce81823765",
    "icons/awraq.ico": "20a50467f172095f548795a594bfd4be4ace49bf35842080d1a062854b5b1460",
@@ -72,7 +74,7 @@
    "icons/icon.svg": "2ee189f7483a7311b306df09b479867536507e10230f034b8840d6e5488fd3ad",
    "icons/maskable-192.png": "c0ef6dd5bfe9ded35a7364e1b46ff1926a7f92794ab81a5567a88364e291fb23",
    "icons/maskable-512.png": "ef41c8ee2fd67eb607cc8558082b8a051d4154991ad099bad446098b9a132ac5",
-   "index.html": "b347a0614612d1cb7ee9a62cac661fb2beb40a3a8749ae9a0e178ece7da2370a",
+   "index.html": "f6241de57da79d0659a1e4a474fdc7618847a09c1e28ec49f086ab6b5c17a77b",
    "manifest.webmanifest": "ffa7167e3797889adbdcf0c8cd2b6a0aff4701993bef5b91c88f4c607f745017",
    "static/app.js": "ec2761d9f3a6b3a30be593743ce90f7698550c65fd6949d32ce39a300dda6c0b",
    "static/awraq.css": "18e26df3c0806be510f12262ff12e7ff34e20859fb78cd279972788d95bb6815",
