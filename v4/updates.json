@@ -2,15 +2,17 @@
  "_ملاحظة": "ملف تحديثات أدوات المعلمين المستقلة (الإصدار 4 فما بعده). كل أداة تقرأ مدخلها فقط وتحدّث نفسها. يُبنى مع كل إصدار، فلا تعدّله يدويًا.",
  "musaed-tahdeer": {
   "name": "مساعد التحضير الإلكتروني",
-  "number": "5.0.3",
-  "version": "5.0.3",
-  "date": "2026-11-29",
+  "number": "5.0.4",
+  "version": "5.0.4",
+  "date": "2026-12-20",
   "dir": "v4/musaed",
-  "message": "صدر مساعد التحضير الإلكتروني 5.0.3.",
+  "message": "انتقل مساعد التحضير الإلكتروني إلى الموقع myhaqibah.com: يعمل من المتصفح دون تثبيت، وتبقى بياناتك معك.",
   "notes": [
-   "قائمة «المزيد»: صارت تتمرر إلى آخرها على الشاشات الصغيرة دون الحاجة إلى تصغير العرض."
+   "افتح الموقع myhaqibah.com ثم «مساعد التحضير الإلكتروني».",
+   "عند اختيار مكان الحفظ اختر المجلد الذي فيه مجلد «مساعد التحضير الإلكتروني» القديم (غالبًا «المستندات» أو «أدوات المعلمين»)، فتعود إليك بياناتك كلها.",
+   "النسخة المثبّتة على جهازك لن تصلها تحديثات بعد اليوم."
   ],
-  "download": "https://github.com/alnatsheh82/teacher-tools/raw/main/downloads/%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%20%D8%A7%D9%84%D8%AA%D8%AD%D8%B6%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A.zip",
+  "download": "https://myhaqibah.com/musaed/",
   "files": {
    "icons/apple-touch-icon.png": "b009d879c357f660038d28eb6ed3086e2d6ad1d56579a9585a27d45141a9e044",
    "icons/favicon-16.png": "b22188ec3bd4e58526a15c756793902d630e0eeea11e312f469c843a3e1fa1af",
@@ -21,7 +23,7 @@
    "icons/maskable-192.png": "c50937bda3621d523c81b1354d8e828d51c1a46a0ec5a3cc8a3fd062b10eacaf",
    "icons/maskable-512.png": "424ff50656ff5d9b911a63d17a10026354e7929533112ea41206b02bb0331f6a",
    "icons/musaed.ico": "1895a53c6410a135e9bbc9dbe530dfb0ac3d1f835e609620fa745d115339c78c",
-   "index.html": "6a36807d52be0e7739d0839dbf8b603497060117100f8fc09b8f8636b9b21053",
+   "index.html": "0b7593d2e47329f22f12845555800863fcde5ce7b56c584d1811d6ce138a028a",
    "manifest.webmanifest": "4dfa0d288647a4650bde3a438b417fb26cb8ed9b5de720beb7c2d186115f6d9a",
    "static/app.js": "6df1cfd17752fba02c62bdf026ebbb8e17cdc8a9e3d4df970d92afa2dbf8aec6",
    "static/docx-export.js": "54d7f9156a534dcbb56d319eff0ed3b854e1062c180c974ce3a9bbf70764ff0b",
@@ -53,14 +55,14 @@
  },
  "muead-awraq": {
   "name": "معد أوراق العمل",
-  "number": "5.0.4",
-  "version": "5.0.4",
+  "number": "5.0.5",
+  "version": "5.0.5",
   "date": "2026-12-20",
   "dir": "v4/awraq",
   "message": "انتقل معد أوراق العمل إلى الموقع myhaqibah.com: يعمل من المتصفح دون تثبيت، وتبقى بياناتك معك.",
   "notes": [
    "افتح الموقع myhaqibah.com ثم «معد أوراق العمل».",
-   "في الشريط الأصفر اختر مجلد «أدوات المعلمين» في «المستندات»، فتعود إليك بياناتك كلها: الملف الشخصي والكشوف وبنك الأوراق والخطة العلاجية.",
+   "عند اختيار مكان الحفظ اختر المجلد الذي فيه مجلد «معد أوراق العمل» القديم (غالبًا «المستندات» أو «أدوات المعلمين»)، فتعود إليك بياناتك كلها.",
    "النسخة المثبّتة على جهازك لن تصلها تحديثات بعد اليوم."
   ],
   "download": "https://myhaqibah.com/awraq/",
@@ -74,7 +76,7 @@
    "icons/icon.svg": "2ee189f7483a7311b306df09b479867536507e10230f034b8840d6e5488fd3ad",
    "icons/maskable-192.png": "c0ef6dd5bfe9ded35a7364e1b46ff1926a7f92794ab81a5567a88364e291fb23",
    "icons/maskable-512.png": "ef41c8ee2fd67eb607cc8558082b8a051d4154991ad099bad446098b9a132ac5",
-   "index.html": "f6241de57da79d0659a1e4a474fdc7618847a09c1e28ec49f086ab6b5c17a77b",
+   "index.html": "d74202d4c4c0c57f228c1100b1cf9e05574dd8b7ce6452ab2eefd30d8c66c0b4",
    "manifest.webmanifest": "ffa7167e3797889adbdcf0c8cd2b6a0aff4701993bef5b91c88f4c607f745017",
    "static/app.js": "ec2761d9f3a6b3a30be593743ce90f7698550c65fd6949d32ce39a300dda6c0b",
    "static/awraq.css": "18e26df3c0806be510f12262ff12e7ff34e20859fb78cd279972788d95bb6815",
@@ -125,15 +127,17 @@
  },
  "muead-ikhtibarat": {
   "name": "معد الاختبارات المدرسية",
-  "number": "5.0.3",
-  "version": "5.0.3",
-  "date": "2026-11-29",
+  "number": "5.0.4",
+  "version": "5.0.4",
+  "date": "2026-12-20",
   "dir": "v4/ikhtibar",
-  "message": "صدر معد الاختبارات المدرسية 5.0.3.",
+  "message": "انتقل معد الاختبارات المدرسية إلى الموقع myhaqibah.com: يعمل من المتصفح دون تثبيت، وتبقى بياناتك معك.",
   "notes": [
-   "قائمة «المزيد»: صارت تتمرر إلى آخرها على الشاشات الصغيرة دون الحاجة إلى تصغير العرض."
+   "افتح الموقع myhaqibah.com ثم «معد الاختبارات المدرسية».",
+   "عند اختيار مكان الحفظ اختر المجلد الذي فيه مجلد «معد الاختبارات المدرسية» القديم (غالبًا «المستندات» أو «أدوات المعلمين»)، فتعود إليك بياناتك كلها.",
+   "النسخة المثبّتة على جهازك لن تصلها تحديثات بعد اليوم."
   ],
-  "download": "https://github.com/alnatsheh82/teacher-tools/raw/main/downloads/%D9%85%D8%B9%D8%AF%20%D8%A7%D9%84%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A%D8%A9.zip",
+  "download": "https://myhaqibah.com/ikhtibar/",
   "files": {
    "fonts/License - KFGQPC HAFS Uthmanic Script.txt": "cac162f4bb0f979d73919c5e39666ddaca90663f11c17bad8bf31632b8111ec0",
    "fonts/NotoNaskhArabic-Regular.ttf": "6f0a92031367b2f5a2078fe9d24f3433122b61a0bad57c423aad8f3c39aa2e6e",
@@ -149,7 +153,7 @@
    "icons/ikhtibar.ico": "ad9efcb789ca38f0461a63ed7509655d2e9c068fdbab47512806d0fb0cf34a40",
    "icons/maskable-192.png": "eb02d5bfb759a04bce02966483d221377e152a79fcec42f3d7379af6364b7a79",
    "icons/maskable-512.png": "2fed1a029a4e8c756a4eb4501ab610d354dd9525bc2a4dbab369be1ba38e48b6",
-   "index.html": "dd92f3a2353b3019153ed395383e9fea53e0fcedd577e169de5a470ba337f6b2",
+   "index.html": "5caba5ea59d5313ca3fc014bb94a85e61fb9dafca8d12f0751ecb1fc88ad75f5",
    "manifest.webmanifest": "f6cc5a7f9d3b6a8285a781db827a7943c30b3b629e33bc0cd443e6a8bcf24727",
    "static/app.js": "b7a7930d05da24107d7835983bbdffa7117b28cf1dda3ec6d88ed0151ec01e62",
    "static/awraq.css": "0bc256dd09eebb88c2b0f2317bad4093f8dc3512b116cfe59eee5734884d5351",
