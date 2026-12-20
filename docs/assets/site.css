@@ -1,0 +1,104 @@
+/* حقيبة المعلم — تنسيق الصفحة الرئيسية وصفحة الخصوصية */
+:root {
+  --maroon: #78213d;
+  --maroon-dark: #5a1830;
+  --gold: #c9a24b;
+  --bg: #f6f6f8;
+  --text: #2c3140;
+  --muted: #6b7080;
+  --line: #e3e5eb;
+  --soft: #f9f1f4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.8 Tahoma, 'Segoe UI', Arial, sans-serif;
+}
+a { color: var(--maroon); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+/* الرأس */
+.top {
+  background: var(--maroon);
+  color: #fff;
+  padding: 44px 0 64px;
+}
+.top .brand { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 30px; }
+.top .brand span { color: var(--gold); }
+.top p { margin: 10px 0 0; max-width: 640px; opacity: .92; font-size: 17px; }
+.trust { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding: 0; list-style: none; }
+.trust li {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 14px;
+}
+
+/* البطاقات */
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  margin-top: -36px;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(40, 20, 30, .06);
+}
+.card img { width: 56px; height: 56px; border-radius: 12px; }
+.card h2 { margin: 0; font-size: 19px; }
+.card p { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; }
+.card .go {
+  display: inline-block;
+  text-align: center;
+  background: var(--maroon);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-weight: bold;
+}
+.card .go:hover { background: var(--maroon-dark); }
+.card.soon h2, .card.soon p { color: var(--muted); }
+.card.soon img { filter: grayscale(.35); }
+.card .badge {
+  align-self: flex-start;
+  background: var(--soft);
+  color: var(--maroon);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 13px;
+}
+
+/* الأقسام */
+.section { margin: 44px 0; }
+.section h2 { font-size: 21px; color: var(--maroon); margin: 0 0 10px; }
+.section ol, .section ul { margin: 0; padding-inline-start: 22px; }
+.note {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 22px 0 36px;
+  color: var(--muted);
+  font-size: 14px;
+}
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+/* صفحة الخصوصية */
+.page { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px 30px; margin: -36px 0 40px; }
+.page h2 { color: var(--maroon); font-size: 19px; margin: 24px 0 6px; }
+.page h2:first-child { margin-top: 0; }
